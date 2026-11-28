@@ -133,7 +133,7 @@
           </tr>
 
           {{-- Dòng con hiển thị danh sách Lô (Accordion) --}}
-          <tr id="lot-row-{{ $maSp }}" style="display: none; background: #FAF5F3;">
+          <tr id="lot-row-{{ $maSp }}" style="display: {{ !empty($filters['sap_het_han']) ? 'table-row' : 'none' }}; background: #FAF5F3;">
             <td colspan="8" style="padding: 6px 16px 16px 44px;">
               <div style="background: #FFFFFF; border: 1px solid #EADFDC; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
                 <div style="padding: 10px 14px 8px; font-size: 13px; font-weight: 600; color: #5E1320; background: #FAF5F3; border-bottom: 1px solid #EADFDC;">
