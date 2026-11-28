@@ -51,6 +51,22 @@ class TonKhoController extends Controller
             $query->where('Nien_vu', $nienVu);
         }
 
+        // Lọc sản phẩm có lô sắp hết hạn trong 30 ngày tại kho hiện tại
+        $sapHetHan = (bool) $request->boolean('sap_het_han');
+        if ($sapHetHan) {
+            $today = now()->toDateString();
+            $thirtyDaysLater = now()->addDays(30)->toDateString();
+            $query->whereIn('Ma_san_pham', function ($sub) use ($maKho, $today, $thirtyDaysLater) {
+                $sub->select('l.Ma_san_pham')
+                    ->from('Ton_kho as tk')
+                    ->join('Lo as l', 'l.Ma_lo', '=', 'tk.Ma_lo')
+                    ->where('tk.Ma_kho', $maKho)
+                    ->where('tk.Ton_thuc', '>', 0)
+                    ->whereNotNull('l.Han_su_dung')
+                    ->whereBetween('l.Han_su_dung', [$today, $thirtyDaysLater]);
+            });
+        }
+
         $sanPhams = $query->orderBy('Ma_san_pham')->get();
         $maSanPhams = $sanPhams->pluck('Ma_san_pham')->all();
 
@@ -86,6 +102,7 @@ class TonKhoController extends Controller
                 'loai_vang' => $request->input('loai_vang', 'Tất cả'),
                 'quoc_gia' => $request->input('quoc_gia', 'Tất cả'),
                 'nien_vu' => $request->input('nien_vu', ''),
+                'sap_het_han' => $sapHetHan,
             ],
         ]);
     }

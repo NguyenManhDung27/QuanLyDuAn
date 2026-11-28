@@ -88,13 +88,29 @@ class DashboardController extends Controller
         $today = Carbon::today();
         $thirtyDaysLater = Carbon::today()->addDays(30);
 
-        $soLoSapHetHan = DB::table('Ton_kho as tk')
+        $loSapHetHanList = DB::table('Ton_kho as tk')
             ->join('Lo as l', 'l.Ma_lo', '=', 'tk.Ma_lo')
+            ->join('San_pham as sp', 'sp.Ma_san_pham', '=', 'l.Ma_san_pham')
             ->where('tk.Ma_kho', $maKho)
             ->where('tk.Ton_thuc', '>', 0)
             ->whereNotNull('l.Han_su_dung')
             ->whereBetween('l.Han_su_dung', [$today->toDateString(), $thirtyDaysLater->toDateString()])
-            ->count();
+            ->select(
+                'l.Ma_lo',
+                'l.Ma_lo_ncc',
+                'l.Han_su_dung',
+                'sp.Ma_san_pham',
+                'sp.Ten_san_pham',
+                'tk.Ton_thuc'
+            )
+            ->orderBy('l.Han_su_dung')
+            ->get()
+            ->map(function ($item) use ($today) {
+                $item->so_ngay_con_lai = $today->diffInDays(Carbon::parse($item->Han_su_dung), false);
+                return $item;
+            });
+
+        $soLoSapHetHan = $loSapHetHanList->count();
 
         // 5 đơn đặt hàng / đề xuất gần nhất
         $donGanDay = DonDatHang::where('Ma_kho', $maKho)
@@ -113,7 +129,7 @@ class DashboardController extends Controller
 
         return view('kho.trang-chu', compact(
             'user', 'kho', 'cards',
-            'tongSanPham', 'tongTonThuc', 'soLoSapHetHan',
+            'tongSanPham', 'tongTonThuc', 'soLoSapHetHan', 'loSapHetHanList',
             'donGanDay', 'kiemKeGanDay'
         ));
     }

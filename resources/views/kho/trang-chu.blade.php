@@ -64,13 +64,58 @@
         <div style="font-size: 13px; color: #6B5559; margin-bottom: 6px;">Tổng tồn thực tại kho</div>
         <div style="font-size: 26px; font-weight: 700; color: #1E5B36;">{{ number_format($tongTonThuc) }} <span style="font-size: 15px; font-weight: 400; color: #6B5559;">chai</span></div>
       </div>
-      <div style="background: #FFFFFF; border: 1px solid #EADFDC; border-radius: 12px; padding: 20px;">
-        <div style="font-size: 13px; color: #6B5559; margin-bottom: 6px;">Lô sắp hết hạn (30 ngày)</div>
+      <a href="{{ route('kho.ton-kho.index', ['sap_het_han' => 1]) }}"
+         style="background: #FFFFFF; border: 1px solid {{ $soLoSapHetHan > 0 ? '#F3C7C3' : '#EADFDC' }}; border-radius: 12px; padding: 20px; text-decoration: none; display: block; transition: box-shadow 0.15s ease;"
+         onmouseover="this.style.boxShadow='0 4px 12px rgba(139,30,45,0.08)'" onmouseout="this.style.boxShadow='none'">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
+          <span style="font-size: 13px; color: #6B5559;">Lô sắp hết hạn (30 ngày)</span>
+          @if($soLoSapHetHan > 0)
+            <span style="font-size: 12px; font-weight: 600; color: #8B1E2D;">Xem chi tiết →</span>
+          @endif
+        </div>
         <div style="font-size: 26px; font-weight: 700; color: {{ $soLoSapHetHan > 0 ? '#B42318' : '#241417' }};">
           {{ number_format($soLoSapHetHan) }} <span style="font-size: 15px; font-weight: 400; color: #6B5559;">lô</span>
         </div>
-      </div>
+      </a>
     </div>
+
+    @if(isset($loSapHetHanList) && $loSapHetHanList->isNotEmpty())
+      <div style="margin-top: 16px; background: #FFFFFF; border: 1px solid #F3C7C3; border-left: 4px solid #B42318; border-radius: 12px; padding: 16px 20px;">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 12px;">
+          <h3 style="font-size: 14px; font-weight: 700; color: #9B1C1C; margin: 0;">
+            Chi tiết các lô sắp hết hạn trong 30 ngày tới (ưu tiên xuất FEFO)
+          </h3>
+          <a href="{{ route('kho.ton-kho.index', ['sap_het_han' => 1]) }}" style="font-size: 13px; color: #8B1E2D; text-decoration: none; font-weight: 600; white-space: nowrap;">
+            Mở tồn kho →
+          </a>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          @foreach($loSapHetHanList as $lo)
+            <a href="{{ route('kho.ton-kho.index', ['search' => $lo->Ma_san_pham, 'sap_het_han' => 1]) }}"
+               style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; background: #FDF6F5; border-radius: 8px; text-decoration: none; font-size: 13px; color: #241417;">
+              <div>
+                <span style="font-weight: 700; color: #8B1E2D;">{{ $lo->Ma_lo_ncc }}</span>
+                <span style="color: #6B5559; font-size: 12px;">({{ $lo->Ma_lo }})</span>
+                <span style="margin: 0 6px; color: #DCCAC6;">|</span>
+                <span style="font-weight: 600;">{{ $lo->Ten_san_pham }}</span>
+                <span style="color: #6B5559; font-size: 12px;">({{ $lo->Ma_san_pham }})</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 12px;">
+                <span style="color: #6B5559;">
+                  HSD: <strong style="color: #241417;">{{ \Carbon\Carbon::parse($lo->Han_su_dung)->format('d/m/Y') }}</strong>
+                </span>
+                <span style="display: inline-flex; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; background: #FDE8E8; color: #9B1C1C;">
+                  {{ $lo->so_ngay_con_lai === 0 ? 'Hết hạn hôm nay' : 'Còn ' . $lo->so_ngay_con_lai . ' ngày' }}
+                </span>
+                <span style="font-weight: 700; color: #241417; min-width: 64px; text-align: right;">
+                  {{ number_format($lo->Ton_thuc) }} chai
+                </span>
+              </div>
+            </a>
+          @endforeach
+        </div>
+      </div>
+    @endif
   </div>
 
   {{-- Phần 3: Danh sách hoạt động gần đây (2 cột) --}}

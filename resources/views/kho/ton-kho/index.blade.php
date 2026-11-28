@@ -51,11 +51,16 @@
       <input type="number" name="nien_vu" value="{{ $filters['nien_vu'] }}" placeholder="VD: 2018" style="height: 42px; padding: 0 12px; border-radius: 8px; border: 1px solid #DCCAC6; font: inherit; font-size: 14px; color: #241417; background: #FFFFFF;">
     </label>
 
+    <label style="display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 12px; border-radius: 8px; border: 1px solid {{ !empty($filters['sap_het_han']) ? '#B42318' : '#DCCAC6' }}; background: {{ !empty($filters['sap_het_han']) ? '#FDF6F5' : '#FFFFFF' }}; font-size: 13px; font-weight: 500; color: #241417; cursor: pointer;">
+      <input type="checkbox" name="sap_het_han" value="1" {{ !empty($filters['sap_het_han']) ? 'checked' : '' }} style="accent-color: #8B1E2D;">
+      <span>Sắp hết hạn (≤ 30 ngày)</span>
+    </label>
+
     <button type="submit" style="height: 42px; padding: 0 18px; border-radius: 8px; border: 1px solid #8B1E2D; background: #FFFFFF; color: #8B1E2D; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: background 0.15s ease;" onmouseover="this.style.background='#F6ECEA';" onmouseout="this.style.background='#FFFFFF';">
       Lọc
     </button>
 
-    @if($filters['search'] || $filters['loai_vang'] !== 'Tất cả' || $filters['quoc_gia'] !== 'Tất cả' || $filters['nien_vu'])
+    @if($filters['search'] || $filters['loai_vang'] !== 'Tất cả' || $filters['quoc_gia'] !== 'Tất cả' || $filters['nien_vu'] || !empty($filters['sap_het_han']))
       <a href="{{ route('kho.ton-kho.index') }}" style="display: inline-flex; align-items: center; height: 42px; padding: 0 14px; border-radius: 8px; border: 1px solid #DCCAC6; background: #FFFFFF; color: #6B5559; font-size: 14px; text-decoration: none;">
         Đặt lại
       </a>
@@ -163,7 +168,20 @@
                           {{ $lot['ngay_san_xuat'] ? \Carbon\Carbon::parse($lot['ngay_san_xuat'])->format('d/m/Y') : '—' }}
                         </td>
                         <td style="padding: 8px 12px; color: #6B5559;">
-                          {{ $lot['han_su_dung'] ? \Carbon\Carbon::parse($lot['han_su_dung'])->format('d/m/Y') : '—' }}
+                          @if($lot['han_su_dung'])
+                            @php
+                              $hsdDate = \Carbon\Carbon::parse($lot['han_su_dung'])->startOfDay();
+                              $daysLeft = \Carbon\Carbon::today()->diffInDays($hsdDate, false);
+                            @endphp
+                            <span>{{ $hsdDate->format('d/m/Y') }}</span>
+                            @if($daysLeft < 0)
+                              <span style="display: inline-flex; margin-left: 6px; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; background: #FDE8E8; color: #9B1C1C;">Quá hạn</span>
+                            @elseif($daysLeft <= 30)
+                              <span style="display: inline-flex; margin-left: 6px; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; background: #FDE8E8; color: #9B1C1C;">Còn {{ $daysLeft }} ngày</span>
+                            @endif
+                          @else
+                            —
+                          @endif
                         </td>
                         <td style="padding: 8px 12px; text-align: right; color: #241417;">
                           {{ number_format($lot['ton_thuc']) }}
