@@ -20,7 +20,7 @@ class KiemKeController extends Controller
     public function index(Request $request): View
     {
         $user = auth()->user();
-        $maKho = $user->Ma_kho ?? 'KHO_HN';
+        $maKho = $user->Ma_kho;
 
         $query = PhieuKiemKe::with(['nguoiTao', 'nguoiKiem', 'chiTiets'])
             ->where('Ma_kho', $maKho);
@@ -64,7 +64,7 @@ class KiemKeController extends Controller
     public function create(Request $request): View
     {
         $user = auth()->user();
-        $maKho = $user->Ma_kho ?? 'KHO_HN';
+        $maKho = $user->Ma_kho;
         $kho = Kho::find($maKho);
 
         // 1. Lấy map lô ưu tiên kiểm (F11)
@@ -147,7 +147,7 @@ class KiemKeController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $user = auth()->user();
-        $maKho = $user->Ma_kho ?? 'KHO_HN';
+        $maKho = $user->Ma_kho;
 
         $request->validate([
             'ma_los' => 'required|array|min:1',
@@ -224,7 +224,7 @@ class KiemKeController extends Controller
     {
         $user = auth()->user();
         $pkk = PhieuKiemKe::where('Ma_phieu_kiem_ke', $ma)
-            ->where('Ma_kho', $user->Ma_kho ?? 'KHO_HN')
+            ->where('Ma_kho', $user->Ma_kho)
             ->firstOrFail();
 
         try {
@@ -243,7 +243,7 @@ class KiemKeController extends Controller
     {
         $user = auth()->user();
         $pkk = PhieuKiemKe::where('Ma_phieu_kiem_ke', $ma)
-            ->where('Ma_kho', $user->Ma_kho ?? 'KHO_HN')
+            ->where('Ma_kho', $user->Ma_kho)
             ->firstOrFail();
 
         $request->validate([
@@ -268,7 +268,7 @@ class KiemKeController extends Controller
     {
         $user = auth()->user();
         $pkk = PhieuKiemKe::where('Ma_phieu_kiem_ke', $ma)
-            ->where('Ma_kho', $user->Ma_kho ?? 'KHO_HN')
+            ->where('Ma_kho', $user->Ma_kho)
             ->firstOrFail();
 
         $request->validate([

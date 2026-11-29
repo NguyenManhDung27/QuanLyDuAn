@@ -30,7 +30,7 @@ class BaoCaoController extends Controller
     public function index(Request $request): View
     {
         $user = Auth::user();
-        $maKho = $user->Ma_kho ?? 'KHO_HN';
+        $maKho = $user->Ma_kho;
         $kho = Kho::find($maKho);
 
         $tab = (int) $request->input('tab', 0);
@@ -49,7 +49,7 @@ class BaoCaoController extends Controller
     public function export(Request $request): StreamedResponse
     {
         $user = Auth::user();
-        $maKho = $user->Ma_kho ?? 'KHO_HN';
+        $maKho = $user->Ma_kho;
 
         $tab = (int) $request->input('tab', 0);
         $tuNgay = $request->input('tu_ngay', Carbon::now()->startOfMonth()->toDateString());

@@ -356,6 +356,41 @@ class StockService
         return null;
     }
 
+    public const MSG_DA_XU_LY = 'Chứng từ đã được người khác xử lý. Tải lại để xem trạng thái mới nhất.';
+
+    /**
+     * Khóa các dòng Ton_kho (03 §2). Gọi đầu transaction, trước mọi lệnh đọc thường,
+     * để ảnh chụp dữ liệu của InnoDB được tạo sau khi đã giữ khóa.
+     */
+    public static function khoaTonKho(?string $maKho, array $maLos = [], array $maSanPhams = []): void
+    {
+        DB::table('Ton_kho as tk')
+            ->join('Lo as l', 'l.Ma_lo', '=', 'tk.Ma_lo')
+            ->when($maKho, fn ($q) => $q->where('tk.Ma_kho', $maKho))
+            ->when($maLos, fn ($q) => $q->whereIn('tk.Ma_lo', $maLos))
+            ->when($maSanPhams, fn ($q) => $q->whereIn('l.Ma_san_pham', $maSanPhams))
+            ->lockForUpdate()
+            ->get(['tk.Ma_lo']);
+    }
+
+    /**
+     * F4 giới hạn theo một lô: tồn thực của lô trừ phần đang giữ (F3) trên lô đó.
+     */
+    public static function getKhaDungLo(string $maKho, string $maLo): int
+    {
+        $tonThuc = (int) DB::table('Ton_kho')->where('Ma_kho', $maKho)->where('Ma_lo', $maLo)->value('Ton_thuc');
+
+        $dangGiu = (int) DB::table('Chi_tiet_phieu_xuat as ct')
+            ->join('Phieu_xuat_kho as px', 'px.Ma_phieu_xuat', '=', 'ct.Ma_phieu_xuat')
+            ->join('Don_hang_ban as db', 'db.Ma_don_hang_ban', '=', 'px.Ma_don_hang_ban')
+            ->where('px.Trang_thai_giao_hang', 'Đang chuẩn bị hàng')
+            ->where('db.Ma_kho', $maKho)
+            ->whereRaw('COALESCE(ct.Ma_lo_thuc_xuat, ct.Ma_lo_phan_bo) = ?', [$maLo])
+            ->sum('ct.So_luong');
+
+        return max(0, $tonThuc - $dangGiu);
+    }
+
     /**
      * Xác nhận nhập kho:
      * - Kiểm tra chặn nếu có lô đang kiểm kê
@@ -382,19 +417,33 @@ class StockService
 
     public static function nhapKho(PhieuNhapKho $phieuNhap): void
     {
-        if ($phieuNhap->Trang_thai === 'Đã nhập kho') {
-            throw new \Exception("Phiếu nhập kho {$phieuNhap->Ma_phieu_nhap} đã được xác nhận trước đó.");
-        }
+        DB::transaction(function () use (&$phieuNhap) {
+            // Khóa trước, đọc sau: phiếu → dòng chi tiết → sản phẩm → tồn kho (03 §2)
+            $phieuNhap = PhieuNhapKho::whereKey($phieuNhap->Ma_phieu_nhap)->lockForUpdate()->firstOrFail();
+            if ($phieuNhap->Trang_thai !== 'Đang cập nhật') {
+                throw new \Exception(self::MSG_DA_XU_LY);
+            }
 
-        $phieuNhap->loadMissing(['chiTiets.lo.sanPham', 'donDatHang', 'phieuXuatKho']);
+            $dong = DB::table('Chi_tiet_phieu_nhap as ct')
+                ->join('Lo as l', 'l.Ma_lo', '=', 'ct.Ma_lo')
+                ->where('ct.Ma_phieu_nhap', $phieuNhap->Ma_phieu_nhap)
+                ->lockForUpdate()
+                ->get(['ct.Ma_lo', 'l.Ma_san_pham']);
+            $maLos = $dong->pluck('Ma_lo')->unique()->all();
+            $maSps = $dong->pluck('Ma_san_pham')->unique()->all();
 
-        $maLos = $phieuNhap->chiTiets->pluck('Ma_lo')->unique()->all();
-        $blocked = self::kiemTraLoDangKiemKe($phieuNhap->Ma_kho, $maLos);
-        if ($blocked) {
-            throw new \Exception("Lô {$blocked['Ma_lo']} đang thuộc phiếu kiểm kê {$blocked['Ma_phieu_kiem_ke']} chưa hoàn tất. Xác nhận lại sau khi kiểm kê xong.");
-        }
+            SanPham::whereIn('Ma_san_pham', $maSps)->lockForUpdate()->get();
+            // Ton_truoc của F7 tính trên cả hai kho nên khóa tồn kho theo sản phẩm, không theo kho
+            self::khoaTonKho(null, [], $maSps);
 
-        DB::transaction(function () use ($phieuNhap) {
+            $blocked = self::kiemTraLoDangKiemKe($phieuNhap->Ma_kho, $maLos);
+            if ($blocked) {
+                throw new \Exception("Lô {$blocked['Ma_lo']} đang thuộc phiếu kiểm kê {$blocked['Ma_phieu_kiem_ke']} chưa hoàn tất. Xác nhận lại sau khi kiểm kê xong.");
+            }
+
+            $phieuNhap->load(['chiTiets.lo.sanPham']);
+            self::kiemTraSoLuongNhap($phieuNhap);
+
             $thoiDiemXacNhan = now();
 
             foreach ($phieuNhap->chiTiets as $ct) {
@@ -403,9 +452,7 @@ class StockService
                     continue;
                 }
 
-                $lo = $ct->lo;
-                $sp = $lo->sanPham;
-                $maSp = $sp->Ma_san_pham;
+                $maSp = $ct->lo->Ma_san_pham;
 
                 // 1. Tồn trước của sản phẩm trên CẢ HAI KHO (trước khi cộng dòng này)
                 $tonTruoc = (int) DB::table('Ton_kho as tk')
@@ -421,12 +468,10 @@ class StockService
                         ->where('Ma_san_pham', $maSp)
                         ->value('Don_gia_mua') ?? 0);
                 } elseif (in_array($phieuNhap->Loai_nhap, ['Khách trả hàng', 'Hoàn giao thất bại'])) {
+                    // Hàng trả nhập đúng lô đã xuất (F1), nên khớp theo lô thực xuất
                     $donGiaNhap = (float) (DB::table('Chi_tiet_phieu_xuat')
                         ->where('Ma_phieu_xuat', $phieuNhap->Ma_phieu_xuat)
-                        ->where(function ($q) use ($ct) {
-                            $q->where('Ma_lo_thuc_xuat', $ct->Ma_lo)
-                              ->orWhere('Ma_lo_phan_bo', $ct->Ma_lo);
-                        })
+                        ->whereRaw('COALESCE(Ma_lo_thuc_xuat, Ma_lo_phan_bo) = ?', [$ct->Ma_lo])
                         ->value('Gia_von_xuat') ?? 0);
 
                     if ($donGiaNhap <= 0) {
@@ -464,10 +509,11 @@ class StockService
                 // 4. Cập nhật Giá vốn bình quân liên hoàn F7
                 // Gia_von_moi = (Ton_truoc × Gia_von_binh_quan + So_luong_nhap × Don_gia_nhap) / (Ton_truoc + So_luong_nhap)
                 // Số lượng hao hụt KHÔNG tham gia công thức vì hàng không vào kho
-                $giaVonCu = (float) ($sp->Gia_von_binh_quan ?? 0);
+                // Đọc lại từ DB: phiếu có thể có nhiều dòng cùng sản phẩm, mỗi dòng một lô
+                $giaVonCu = (float) SanPham::whereKey($maSp)->value('Gia_von_binh_quan');
                 if ($tonTruoc + $soLuongNhap > 0) {
                     $giaVonMoi = ($tonTruoc * $giaVonCu + $soLuongNhap * $donGiaNhap) / ($tonTruoc + $soLuongNhap);
-                    $sp->update(['Gia_von_binh_quan' => round($giaVonMoi)]);
+                    SanPham::whereKey($maSp)->update(['Gia_von_binh_quan' => round($giaVonMoi, 2)]);
                 }
             }
 
@@ -527,31 +573,70 @@ class StockService
     }
 
     /**
+     * Kiểm tra lại trong transaction trước khi cộng tồn:
+     * BR01/BR02 với nhập từ NCC, BR15 và trạng thái hoàn hàng với hàng trả.
+     */
+    private static function kiemTraSoLuongNhap(PhieuNhapKho $phieuNhap): void
+    {
+        if ($phieuNhap->Loai_nhap === 'Nhập từ NCC') {
+            $don = DonDatHang::whereKey($phieuNhap->Ma_don_dat_hang)->lockForUpdate()->firstOrFail();
+            if (!in_array($don->Trang_thai, ['Đã gửi NCC', 'Nhận một phần'], true)) {
+                throw new \Exception(self::MSG_DA_XU_LY);
+            }
+
+            $tienDo = $don->getTienDoChiTietMap(); // F5, chỉ tính phiếu đã nhập kho
+            foreach ($phieuNhap->chiTiets->groupBy(fn ($ct) => $ct->lo->Ma_san_pham) as $maSp => $dongs) {
+                $soNhan = $dongs->sum(fn ($ct) => $ct->So_luong_nhap + $ct->So_luong_hao_hut);
+                $conLai = $tienDo[$maSp]['con_lai'] ?? 0;
+                if ($soNhan > $conLai) {
+                    $ten = $dongs->first()->lo->sanPham->Ten_san_pham;
+                    throw new \Exception("Số lượng nhập của {$ten} vượt số còn lại của đơn ({$conLai} chai).");
+                }
+            }
+            return;
+        }
+
+        $px = PhieuXuatKho::whereKey($phieuNhap->Ma_phieu_xuat)->lockForUpdate()->firstOrFail();
+        $choPhep = $phieuNhap->Loai_nhap === 'Khách trả hàng'
+            ? $px->Trang_thai_giao_hang === 'Giao thành công' && $px->Trang_thai_hoan_hang === null
+            : $px->Trang_thai_giao_hang === 'Giao hàng thất bại' && $px->Trang_thai_hoan_hang === 'Chờ xử lý';
+        if (!$choPhep) {
+            throw new \Exception(self::MSG_DA_XU_LY);
+        }
+
+        foreach ($phieuNhap->chiTiets as $ct) {
+            $daXuat = (int) DB::table('Chi_tiet_phieu_xuat')
+                ->where('Ma_phieu_xuat', $px->Ma_phieu_xuat)
+                ->whereRaw('COALESCE(Ma_lo_thuc_xuat, Ma_lo_phan_bo) = ?', [$ct->Ma_lo])
+                ->sum('So_luong');
+            if ((int) $ct->So_luong_nhap > $daXuat) {
+                throw new \Exception("Số lượng nhập lại của lô {$ct->Ma_lo} vượt số đã xuất ({$daXuat} chai).");
+            }
+        }
+    }
+
+    /**
      * NVK-08: Xác nhận xuất kho
      */
     public static function xuatKho(PhieuXuatKho $phieuXuat, NguoiDung $user, string $dvvc, string $vanDon): void
     {
-        if ($phieuXuat->Trang_thai_giao_hang !== 'Đang chuẩn bị hàng') {
-            throw new \Exception('Chỉ xuất kho cho phiếu ở trạng thái "Đang chuẩn bị hàng".');
-        }
+        DB::transaction(function () use (&$phieuXuat, $user, $dvvc, $vanDon) {
+            [$phieuXuat, $donBan, $lots] = self::khoaPhieuXuat($phieuXuat);
+            $maKho = $donBan->Ma_kho;
+            self::khoaTonKho($maKho, $lots);
 
-        $donBan = $phieuXuat->donHangBan;
-        $maKho  = $donBan->Ma_kho;
+            // 1. Kiểm tra thiếu tồn (F10)
+            if (self::isThieuTon($phieuXuat->Ma_phieu_xuat, $maKho)) {
+                throw new \Exception('Phiếu xuất có lô bị thiếu tồn thực tế. Vui lòng đổi lô trước khi xuất kho.');
+            }
 
-        // 1. Kiểm tra thiếu tồn (F10)
-        if (self::isThieuTon($phieuXuat->Ma_phieu_xuat, $maKho)) {
-            throw new \Exception('Phiếu xuất có lô bị thiếu tồn thực tế. Vui lòng đổi lô trước khi xuất kho.');
-        }
+            // 2. Kiểm tra lô đang kiểm kê
+            // TODO: cần xác nhận — BR06 chỉ chặn nhập kho và đổi lô; chặn cả xuất kho là quy tắc code tự thêm
+            $biKhoa = self::kiemTraLoDangKiemKe($maKho, $lots);
+            if ($biKhoa) {
+                throw new \Exception("Lô {$biKhoa['Ma_lo']} đang thuộc phiếu kiểm kê {$biKhoa['Ma_phieu_kiem_ke']} chưa hoàn tất. Xuất kho lại sau khi kiểm kê xong.");
+            }
 
-        // 2. Kiểm tra lô đang kiểm kê
-        $lots = $phieuXuat->chiTiets->map(fn ($ct) => $ct->Ma_lo_thuc_xuat ?: $ct->Ma_lo_phan_bo)->unique()->values()->all();
-        $biKhoa = self::kiemTraLoDangKiemKe($maKho, $lots);
-        if ($biKhoa) {
-            $ds = implode(', ', $biKhoa);
-            throw new \Exception("Không thể xuất kho vì các lô [{$ds}] đang thuộc phiếu kiểm kê chưa hoàn tất.");
-        }
-
-        DB::transaction(function () use ($phieuXuat, $donBan, $user, $maKho, $dvvc, $vanDon) {
             $thoiDiemXuat = now();
 
             foreach ($phieuXuat->chiTiets as $ct) {
@@ -586,6 +671,30 @@ class StockService
     }
 
     /**
+     * Khóa phiếu xuất, đơn bán và các dòng chi tiết, rồi kiểm tra lại phiếu còn "Đang chuẩn bị hàng".
+     * Khóa đơn bán để hủy đơn và xuất kho không chạy chồng nhau.
+     *
+     * @return array{0: PhieuXuatKho, 1: DonHangBan, 2: array<string>} phiếu, đơn, các lô thực xuất
+     */
+    private static function khoaPhieuXuat(PhieuXuatKho $phieuXuat): array
+    {
+        $donBan = DonHangBan::whereKey($phieuXuat->Ma_don_hang_ban)->lockForUpdate()->firstOrFail();
+        $phieuXuat = PhieuXuatKho::whereKey($phieuXuat->Ma_phieu_xuat)->lockForUpdate()->firstOrFail();
+        if ($phieuXuat->Trang_thai_giao_hang !== 'Đang chuẩn bị hàng') {
+            throw new \Exception(self::MSG_DA_XU_LY);
+        }
+
+        $lots = DB::table('Chi_tiet_phieu_xuat')
+            ->where('Ma_phieu_xuat', $phieuXuat->Ma_phieu_xuat)
+            ->lockForUpdate()
+            ->get(['Ma_lo_thuc_xuat', 'Ma_lo_phan_bo'])
+            ->map(fn ($r) => $r->Ma_lo_thuc_xuat ?: $r->Ma_lo_phan_bo)
+            ->unique()->values()->all();
+
+        return [$phieuXuat, $donBan, $lots];
+    }
+
+    /**
      * NVK-08: Đổi lô
      */
     public static function doiLo(
@@ -598,54 +707,64 @@ class StockService
         ?int $soLuongHong,
         array $replacements
     ): void {
-        if ($phieuXuat->Trang_thai_giao_hang !== 'Đang chuẩn bị hàng') {
-            throw new \Exception('Chỉ đổi lô khi phiếu ở trạng thái "Đang chuẩn bị hàng".');
-        }
+        DB::transaction(function () use ($phieuXuat, $user, $maLoPhanBo, $maLoThucXuat, $soLuongDoi, $lyDo, $soLuongHong, $replacements) {
+            [$phieuXuat, $donBan] = self::khoaPhieuXuat($phieuXuat);
+            $maKho = $donBan->Ma_kho;
 
-        $donBan = $phieuXuat->donHangBan;
-        $maKho  = $donBan->Ma_kho;
+            // Gộp theo lô để một lô nhập hai lần vẫn được kiểm tra đúng tổng
+            $layTheoLo = collect($replacements)
+                ->groupBy('ma_lo')
+                ->map(fn ($rows) => $rows->sum(fn ($r) => (int) ($r['so_luong'] ?? 0)))
+                ->filter(fn ($sl) => $sl > 0);
+            self::khoaTonKho($maKho, array_merge([$maLoThucXuat], $layTheoLo->keys()->all()));
 
-        $ct = ChiTietPhieuXuat::where('Ma_phieu_xuat', $phieuXuat->Ma_phieu_xuat)
-            ->where('Ma_lo_phan_bo', $maLoPhanBo)
-            ->where('Ma_lo_thuc_xuat', $maLoThucXuat)
-            ->firstOrFail();
+            $ct = ChiTietPhieuXuat::where('Ma_phieu_xuat', $phieuXuat->Ma_phieu_xuat)
+                ->where('Ma_lo_phan_bo', $maLoPhanBo)
+                ->where('Ma_lo_thuc_xuat', $maLoThucXuat)
+                ->firstOrFail();
 
-        if ($soLuongDoi <= 0 || $soLuongDoi > (int) $ct->So_luong) {
-            throw new \Exception("Số lượng đổi ({$soLuongDoi}) không hợp lệ (tối đa {$ct->So_luong}).");
-        }
+            if ($soLuongDoi <= 0 || $soLuongDoi > (int) $ct->So_luong) {
+                throw new \Exception("Số lượng đổi ({$soLuongDoi}) không hợp lệ (tối đa {$ct->So_luong}).");
+            }
+            if ($layTheoLo->sum() !== $soLuongDoi) {
+                throw new \Exception("Tổng số lấy từ các lô thay thế phải bằng {$soLuongDoi} chai.");
+            }
+            if ($layTheoLo->has($maLoThucXuat)) {
+                throw new \Exception('Lô thay thế phải khác lô đang đổi.');
+            }
 
-        $tongLay = 0;
-        foreach ($replacements as $rep) {
-            $tongLay += (int) ($rep['so_luong'] ?? 0);
-        }
+            $maSp = Lo::whereKey($maLoThucXuat)->value('Ma_san_pham');
+            if (Lo::whereIn('Ma_lo', $layTheoLo->keys())->where('Ma_san_pham', '!=', $maSp)->exists()) {
+                throw new \Exception('Lô thay thế phải cùng sản phẩm với lô đang đổi.');
+            }
 
-        if ($tongLay !== $soLuongDoi) {
-            throw new \Exception("Tổng số lượng lấy từ các lô thay thế ({$tongLay}) phải bằng số lượng cần đổi ({$soLuongDoi}).");
-        }
+            // BR06: không đổi lô từ hoặc sang lô đang kiểm kê
+            $biKhoa = self::kiemTraLoDangKiemKe($maKho, array_merge([$maLoThucXuat], $layTheoLo->keys()->all()));
+            if ($biKhoa) {
+                throw new \Exception("Lô {$biKhoa['Ma_lo']} đang thuộc phiếu kiểm kê {$biKhoa['Ma_phieu_kiem_ke']} chưa hoàn tất. Xác nhận lại sau khi kiểm kê xong.");
+            }
 
-        // Kiểm tra kiểm kê lô gốc
-        $biKhoaGoc = self::kiemTraLoDangKiemKe($maKho, [$maLoThucXuat]);
-        if ($biKhoaGoc) {
-            throw new \Exception("Lô gốc {$maLoThucXuat} đang thuộc phiếu kiểm kê chưa hoàn tất, không thể đổi.");
-        }
+            foreach ($layTheoLo as $maLo => $sl) {
+                $khaDung = self::getKhaDungLo($maKho, $maLo);
+                if ($sl > $khaDung) {
+                    throw new \Exception($khaDung === 0
+                        ? 'Không còn lô nào đủ hàng. Liên hệ Kinh doanh để hủy đơn.'
+                        : "Lô {$maLo} chỉ còn {$khaDung} chai khả dụng.");
+                }
+            }
 
-        // Kiểm tra kiểm kê các lô thay thế
-        $repLots = array_column($replacements, 'ma_lo');
-        $biKhoaRep = self::kiemTraLoDangKiemKe($maKho, $repLots);
-        if ($biKhoaRep) {
-            $ds = implode(', ', $biKhoaRep);
-            throw new \Exception("Lô thay thế [{$ds}] đang thuộc phiếu kiểm kê chưa hoàn tất.");
-        }
-
-        DB::transaction(function () use ($phieuXuat, $ct, $user, $maKho, $maLoPhanBo, $maLoThucXuat, $soLuongDoi, $lyDo, $soLuongHong, $replacements) {
             $thoiDiemDoi = now();
-            $loPhanBo = Lo::with('sanPham')->find($maLoPhanBo);
+            $slHong = null;
             $giaVonHong = null;
 
-            // Nếu lý do hỏng hoặc vỡ: trừ tồn thực lô hỏng ngay lập tức
+            // Hàng hỏng: trừ tồn thực lô gốc ngay (BR07)
             if ($lyDo === 'Hỏng hoặc vỡ') {
                 $slHong = $soLuongHong ?: $soLuongDoi;
-                $giaVonHong = $loPhanBo?->sanPham?->Gia_von_binh_quan ?? 0;
+                $tonGoc = (int) DB::table('Ton_kho')->where('Ma_kho', $maKho)->where('Ma_lo', $maLoThucXuat)->value('Ton_thuc');
+                if ($slHong > $soLuongDoi || $slHong > $tonGoc) {
+                    throw new \Exception("Số lượng hỏng ({$slHong}) không hợp lệ (tối đa " . min($soLuongDoi, $tonGoc) . ' chai).');
+                }
+                $giaVonHong = SanPham::whereKey($maSp)->value('Gia_von_binh_quan');
 
                 DB::table('Ton_kho')
                     ->where('Ma_kho', $maKho)
@@ -660,14 +779,17 @@ class StockService
                 $ct->decrement('So_luong', $soLuongDoi);
             }
 
-            // Ghi nhận các dòng lô mới
-            foreach ($replacements as $rep) {
-                $repLot = $rep['ma_lo'];
-                $repSl  = (int) $rep['so_luong'];
-
-                if ($repSl <= 0) {
-                    continue;
-                }
+            // Ghi nhận các dòng lô mới. Số hỏng chỉ ghi ở dòng đầu để báo cáo không cộng trùng.
+            foreach ($layTheoLo as $repLot => $repSl) {
+                $thongTinDoi = [
+                    'Ly_do_doi_lo'      => $lyDo,
+                    'So_luong_hong'     => $slHong,
+                    'Gia_von_hang_hong' => $giaVonHong,
+                    'Ma_nguoi_doi_lo'   => $user->Ma_nguoi_dung,
+                    'Thoi_diem_doi_lo'  => $thoiDiemDoi,
+                ];
+                $slHong = null;
+                $giaVonHong = null;
 
                 $existing = ChiTietPhieuXuat::where('Ma_phieu_xuat', $phieuXuat->Ma_phieu_xuat)
                     ->where('Ma_lo_phan_bo', $maLoPhanBo)
@@ -676,25 +798,14 @@ class StockService
 
                 if ($existing) {
                     $existing->increment('So_luong', $repSl);
-                    $existing->update([
-                        'Ly_do_doi_lo'       => $lyDo,
-                        'So_luong_hong'      => $lyDo === 'Hỏng hoặc vỡ' ? ($soLuongHong ?: $soLuongDoi) : null,
-                        'Gia_von_hang_hong'  => $giaVonHong,
-                        'Ma_nguoi_doi_lo'    => $user->Ma_nguoi_dung,
-                        'Thoi_diem_doi_lo'   => $thoiDiemDoi,
-                    ]);
+                    $existing->update($thongTinDoi);
                 } else {
                     ChiTietPhieuXuat::create([
-                        'Ma_phieu_xuat'      => $phieuXuat->Ma_phieu_xuat,
-                        'Ma_lo_phan_bo'      => $maLoPhanBo,
-                        'Ma_lo_thuc_xuat'    => $repLot,
-                        'So_luong'           => $repSl,
-                        'Ly_do_doi_lo'       => $lyDo,
-                        'So_luong_hong'      => $lyDo === 'Hỏng hoặc vỡ' ? ($soLuongHong ?: $soLuongDoi) : null,
-                        'Gia_von_hang_hong'  => $giaVonHong,
-                        'Ma_nguoi_doi_lo'    => $user->Ma_nguoi_dung,
-                        'Thoi_diem_doi_lo'   => $thoiDiemDoi,
-                    ]);
+                        'Ma_phieu_xuat'   => $phieuXuat->Ma_phieu_xuat,
+                        'Ma_lo_phan_bo'   => $maLoPhanBo,
+                        'Ma_lo_thuc_xuat' => $repLot,
+                        'So_luong'        => $repSl,
+                    ] + $thongTinDoi);
                 }
             }
 
@@ -731,6 +842,12 @@ class StockService
         $donBan = $phieuXuat->donHangBan;
 
         DB::transaction(function () use ($phieuXuat, $donBan, $user, $ketQua, $lyDoThatBai) {
+            $donBan = DonHangBan::whereKey($donBan->Ma_don_hang_ban)->lockForUpdate()->firstOrFail();
+            $phieuXuat = PhieuXuatKho::whereKey($phieuXuat->Ma_phieu_xuat)->lockForUpdate()->firstOrFail();
+            if ($phieuXuat->Trang_thai_giao_hang !== 'Đang giao') {
+                throw new \Exception(self::MSG_DA_XU_LY);
+            }
+
             $thoiDiem = now();
 
             if ($ketQua === 'Giao thành công') {
@@ -884,6 +1001,7 @@ class StockService
         }
 
         return DB::transaction(function () use ($pkk, $nguoiKiem, $items, $isHoanThanh) {
+            $pkk = self::khoaPhieuKiemKe($pkk, ['Đang kiểm']);
             // $items có dạng ['Ma_lo' => ['So_luong_thuc_te' => ..., 'Ly_do_chenh_lech' => ...]]
             // Key đã là Ma_lo, không cần keyBy
             $itemsByLo = collect($items); // Giữ nguyên, truy cập bằng $itemsByLo->get($maLo)
@@ -975,22 +1093,38 @@ class StockService
     }
 
     /**
+     * Khóa phiếu kiểm kê và kiểm tra lại trạng thái bên trong transaction.
+     */
+    private static function khoaPhieuKiemKe(PhieuKiemKe $pkk, array $trangThaiHopLe): PhieuKiemKe
+    {
+        $pkk = PhieuKiemKe::whereKey($pkk->Ma_phieu_kiem_ke)->lockForUpdate()->firstOrFail();
+        if (!in_array($pkk->Trang_thai, $trangThaiHopLe, true)) {
+            throw new \Exception(self::MSG_DA_XU_LY);
+        }
+
+        return $pkk;
+    }
+
+    /**
      * QLK-08: Quản lý kho Duyệt và điều chỉnh tồn kho
      */
     public static function duyetKiemKe(PhieuKiemKe $pkk, NguoiDung $nguoiDuyet): void
     {
-        if ($pkk->Trang_thai !== 'Chờ duyệt') {
-            throw new \Exception('Chỉ có thể duyệt phiếu kiểm kê khi phiếu ở trạng thái "Chờ duyệt".');
-        }
+        DB::transaction(function () use (&$pkk, $nguoiDuyet) {
+            $pkk = self::khoaPhieuKiemKe($pkk, ['Chờ duyệt']);
+            // BR08: người đếm không được tự duyệt
+            if ($pkk->Ma_nguoi_kiem === $nguoiDuyet->Ma_nguoi_dung) {
+                throw new \Exception('Người đếm không được duyệt phiếu kiểm kê.');
+            }
 
-        $pkk->loadMissing('chiTiets.lo.sanPham');
+            $maLos = DB::table('Chi_tiet_kiem_ke')->where('Ma_phieu_kiem_ke', $pkk->Ma_phieu_kiem_ke)->lockForUpdate()->pluck('Ma_lo')->all();
+            self::khoaTonKho($pkk->Ma_kho, $maLos);
+            $pkk->load('chiTiets.lo.sanPham');
 
-        DB::transaction(function () use ($pkk, $nguoiDuyet) {
             $thoiDiemDuyet = now();
 
             foreach ($pkk->chiTiets as $ct) {
-                $sp = $ct->lo?->sanPham;
-                $giaVon = $sp?->Gia_von_binh_quan ?? 0;
+                $giaVon = $ct->lo?->sanPham?->Gia_von_binh_quan ?? 0;
 
                 // 1. Chụp giá vốn điều chỉnh vào chi tiết kiểm kê
                 DB::table('Chi_tiet_kiem_ke')
@@ -1046,6 +1180,7 @@ class StockService
         }
 
         DB::transaction(function () use ($pkk, $nguoiDuyet, $lyDo) {
+            $pkk = self::khoaPhieuKiemKe($pkk, ['Chờ duyệt']);
             $pkk->update([
                 'Trang_thai' => 'Đang kiểm',
                 'Ly_do_khong_duyet' => trim($lyDo),
@@ -1070,6 +1205,7 @@ class StockService
         }
 
         DB::transaction(function () use ($pkk, $nguoiHuy, $lyDo) {
+            $pkk = self::khoaPhieuKiemKe($pkk, ['Đang kiểm', 'Chờ duyệt']);
             $pkk->update([
                 'Trang_thai' => 'Đã hủy',
                 'Ly_do_huy' => trim($lyDo),

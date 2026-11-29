@@ -17,7 +17,7 @@ class KiemKeController extends Controller
     public function index(Request $request): View
     {
         $user = auth()->user();
-        $maKho = $user->Ma_kho ?? 'KHO_HN';
+        $maKho = $user->Ma_kho;
 
         $baseQuery = PhieuKiemKe::with(['nguoiTao', 'nguoiKiem', 'chiTiets'])
             ->where('Ma_kho', $maKho)
@@ -70,7 +70,7 @@ class KiemKeController extends Controller
     public function dem(string $ma): View|RedirectResponse
     {
         $user = auth()->user();
-        $maKho = $user->Ma_kho ?? 'KHO_HN';
+        $maKho = $user->Ma_kho;
 
         $pkk = PhieuKiemKe::with([
             'kho',
@@ -105,7 +105,7 @@ class KiemKeController extends Controller
     public function luuDem(string $ma, Request $request): RedirectResponse
     {
         $user = auth()->user();
-        $maKho = $user->Ma_kho ?? 'KHO_HN';
+        $maKho = $user->Ma_kho;
 
         $pkk = PhieuKiemKe::where('Ma_phieu_kiem_ke', $ma)
             ->where('Ma_kho', $maKho)

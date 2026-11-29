@@ -27,19 +27,19 @@ class RealDataSeeder extends Seeder
         // 1. NHÀ CUNG CẤP THỰC TẾ (Từ các nhà vang trong bảng giá Chile, Ý, Pháp)
         // =====================================================================
         $nhaCungCaps = [
-            ['Ma_ncc' => 'NCC004', 'Ten_ncc' => 'Bodegas Tagua Tagua', 'Quoc_gia' => 'Chile', 'Dia_chi' => 'Valle de Rapel, San Vicente de Tagua Tagua, Chile', 'Ma_so_thue' => 'CL76100234', 'Nguoi_lien_he' => 'Mateo Silva', 'So_dien_thoai' => '+56 2 2481 5500', 'Email' => 'export@taguatagua.cl', 'Trang_thai' => 'Đang giao dịch'],
-            ['Ma_ncc' => 'NCC005', 'Ten_ncc' => "Fattoria Conca d'Oro", 'Quoc_gia' => 'Ý', 'Dia_chi' => 'Via Conegliano 12, 31020 Treviso, Italy', 'Ma_so_thue' => 'IT03491820', 'Nguoi_lien_he' => 'Luca Bellini', 'So_dien_thoai' => '+39 0438 980123', 'Email' => 'sales@concadoro.it', 'Trang_thai' => 'Đang giao dịch'],
-            ['Ma_ncc' => 'NCC006', 'Ten_ncc' => 'Querciabella', 'Quoc_gia' => 'Ý', 'Dia_chi' => 'Via Santa Lucia 20, 50022 Greve in Chianti, Italy', 'Ma_so_thue' => 'IT04512980', 'Nguoi_lien_he' => 'Giulia Conti', 'So_dien_thoai' => '+39 055 853307', 'Email' => 'info@querciabella.com', 'Trang_thai' => 'Đang giao dịch'],
-            ['Ma_ncc' => 'NCC007', 'Ten_ncc' => 'Aldegheri', 'Quoc_gia' => 'Ý', 'Dia_chi' => 'Via A. De Gasperi 31, 37015 Sant Ambrogio di Valpolicella, Italy', 'Ma_so_thue' => 'IT02849103', 'Nguoi_lien_he' => 'Marco Aldegheri', 'So_dien_thoai' => '+39 045 6861356', 'Email' => 'export@cantinaaldegheri.it', 'Trang_thai' => 'Đang giao dịch'],
-            ['Ma_ncc' => 'NCC008', 'Ten_ncc' => 'Cantine Farina', 'Quoc_gia' => 'Ý', 'Dia_chi' => 'Via Alberto Bolla 11, 37029 San Pietro in Cariano, Italy', 'Ma_so_thue' => 'IT01928374', 'Nguoi_lien_he' => 'Elena Farina', 'So_dien_thoai' => '+39 045 7701204', 'Email' => 'info@farinawines.com', 'Trang_thai' => 'Đang giao dịch'],
-            ['Ma_ncc' => 'NCC009', 'Ten_ncc' => 'Feudi di Guagnano', 'Quoc_gia' => 'Ý', 'Dia_chi' => 'Via Provinciale Veglie 14, 73010 Guagnano, Lecce, Italy', 'Ma_so_thue' => 'IT03829104', 'Nguoi_lien_he' => 'Gianluca Bruno', 'So_dien_thoai' => '+39 0832 705422', 'Email' => 'commerciale@feudidiguagnano.it', 'Trang_thai' => 'Đang giao dịch'],
-            ['Ma_ncc' => 'NCC010', 'Ten_ncc' => 'Cantina Vecchia Torre', 'Quoc_gia' => 'Ý', 'Dia_chi' => 'Via Isonzo 25, 73045 Leverano, Lecce, Italy', 'Ma_so_thue' => 'IT00981234', 'Nguoi_lien_he' => 'Antonio Greco', 'So_dien_thoai' => '+39 0832 925053', 'Email' => 'info@vecchiatorre.it', 'Trang_thai' => 'Đang giao dịch'],
-            ['Ma_ncc' => 'NCC011', 'Ten_ncc' => 'Tenute Chiaromonte', 'Quoc_gia' => 'Ý', 'Dia_chi' => 'Contrada Gaudiano, 70021 Acquaviva delle Fonti, Italy', 'Ma_so_thue' => 'IT05612093', 'Nguoi_lien_he' => 'Nicola Chiaromonte', 'So_dien_thoai' => '+39 080 762140', 'Email' => 'export@tenutechiaromonte.com', 'Trang_thai' => 'Đang giao dịch'],
-            ['Ma_ncc' => 'NCC012', 'Ten_ncc' => 'Masseria Tagaro', 'Quoc_gia' => 'Ý', 'Dia_chi' => 'Contrada Tagaro 38, 70010 Locorotondo, Italy', 'Ma_so_thue' => 'IT06723109', 'Nguoi_lien_he' => 'Michele Lorusso', 'So_dien_thoai' => '+39 080 4312299', 'Email' => 'sales@tagaro.it', 'Trang_thai' => 'Đang giao dịch'],
-            ['Ma_ncc' => 'NCC013', 'Ten_ncc' => 'Domaine Saint André', 'Quoc_gia' => 'Pháp', 'Dia_chi' => 'Route de Pomerols, 34140 Mèze, France', 'Ma_so_thue' => 'FR48291038', 'Nguoi_lien_he' => 'Pierre Moreau', 'So_dien_thoai' => '+33 4 67 43 82 10', 'Email' => 'contact@domainesaintandre.fr', 'Trang_thai' => 'Đang giao dịch'],
-            ['Ma_ncc' => 'NCC014', 'Ten_ncc' => 'Château Puybarbe', 'Quoc_gia' => 'Pháp', 'Dia_chi' => '1 Puybarbe, 33710 Mombrier, Bourg, France', 'Ma_so_thue' => 'FR82910345', 'Nguoi_lien_he' => 'Claire Laurent', 'So_dien_thoai' => '+33 5 57 68 41 20', 'Email' => 'chateau@puybarbe.fr', 'Trang_thai' => 'Đang giao dịch'],
-            ['Ma_ncc' => 'NCC015', 'Ten_ncc' => 'Xavier Vignon', 'Quoc_gia' => 'Pháp', 'Dia_chi' => '18 Route de Courthézon, 84230 Châteauneuf-du-Pape, France', 'Ma_so_thue' => 'FR71920384', 'Nguoi_lien_he' => 'Xavier Vignon', 'So_dien_thoai' => '+33 4 90 83 55 12', 'Email' => 'export@xaviervignon.com', 'Trang_thai' => 'Đang giao dịch'],
-            ['Ma_ncc' => 'NCC016', 'Ten_ncc' => 'Château La Coste', 'Quoc_gia' => 'Pháp', 'Dia_chi' => '2750 Route de la Cride, 13610 Le Puy-Sainte-Réparade, France', 'Ma_so_thue' => 'FR65019283', 'Nguoi_lien_he' => 'Sophie Bernard', 'So_dien_thoai' => '+33 4 42 61 92 92', 'Email' => 'wine@chateau-la-coste.com', 'Trang_thai' => 'Đang giao dịch'],
+            ['Ma_ncc' => 'NCC004', 'Ten_ncc' => 'Bodegas Tagua Tagua', 'Quoc_gia' => 'Chile', 'Dia_chi' => 'Valle de Rapel, San Vicente de Tagua Tagua, Chile', 'Ma_so_thue' => 'CL76100234', 'Nguoi_lien_he' => 'Liên hệ NCC004', 'So_dien_thoai' => '+00 000 000 004', 'Email' => 'export@ncc004.example', 'Trang_thai' => 'Đang giao dịch'],
+            ['Ma_ncc' => 'NCC005', 'Ten_ncc' => "Fattoria Conca d'Oro", 'Quoc_gia' => 'Ý', 'Dia_chi' => 'Via Conegliano 12, 31020 Treviso, Italy', 'Ma_so_thue' => 'IT03491820', 'Nguoi_lien_he' => 'Liên hệ NCC005', 'So_dien_thoai' => '+00 000 000 005', 'Email' => 'export@ncc005.example', 'Trang_thai' => 'Đang giao dịch'],
+            ['Ma_ncc' => 'NCC006', 'Ten_ncc' => 'Querciabella', 'Quoc_gia' => 'Ý', 'Dia_chi' => 'Via Santa Lucia 20, 50022 Greve in Chianti, Italy', 'Ma_so_thue' => 'IT04512980', 'Nguoi_lien_he' => 'Liên hệ NCC006', 'So_dien_thoai' => '+00 000 000 006', 'Email' => 'export@ncc006.example', 'Trang_thai' => 'Đang giao dịch'],
+            ['Ma_ncc' => 'NCC007', 'Ten_ncc' => 'Aldegheri', 'Quoc_gia' => 'Ý', 'Dia_chi' => 'Via A. De Gasperi 31, 37015 Sant Ambrogio di Valpolicella, Italy', 'Ma_so_thue' => 'IT02849103', 'Nguoi_lien_he' => 'Liên hệ NCC007', 'So_dien_thoai' => '+00 000 000 007', 'Email' => 'export@ncc007.example', 'Trang_thai' => 'Đang giao dịch'],
+            ['Ma_ncc' => 'NCC008', 'Ten_ncc' => 'Cantine Farina', 'Quoc_gia' => 'Ý', 'Dia_chi' => 'Via Alberto Bolla 11, 37029 San Pietro in Cariano, Italy', 'Ma_so_thue' => 'IT01928374', 'Nguoi_lien_he' => 'Liên hệ NCC008', 'So_dien_thoai' => '+00 000 000 008', 'Email' => 'export@ncc008.example', 'Trang_thai' => 'Đang giao dịch'],
+            ['Ma_ncc' => 'NCC009', 'Ten_ncc' => 'Feudi di Guagnano', 'Quoc_gia' => 'Ý', 'Dia_chi' => 'Via Provinciale Veglie 14, 73010 Guagnano, Lecce, Italy', 'Ma_so_thue' => 'IT03829104', 'Nguoi_lien_he' => 'Liên hệ NCC009', 'So_dien_thoai' => '+00 000 000 009', 'Email' => 'export@ncc009.example', 'Trang_thai' => 'Đang giao dịch'],
+            ['Ma_ncc' => 'NCC010', 'Ten_ncc' => 'Cantina Vecchia Torre', 'Quoc_gia' => 'Ý', 'Dia_chi' => 'Via Isonzo 25, 73045 Leverano, Lecce, Italy', 'Ma_so_thue' => 'IT00981234', 'Nguoi_lien_he' => 'Liên hệ NCC010', 'So_dien_thoai' => '+00 000 000 010', 'Email' => 'export@ncc010.example', 'Trang_thai' => 'Đang giao dịch'],
+            ['Ma_ncc' => 'NCC011', 'Ten_ncc' => 'Tenute Chiaromonte', 'Quoc_gia' => 'Ý', 'Dia_chi' => 'Contrada Gaudiano, 70021 Acquaviva delle Fonti, Italy', 'Ma_so_thue' => 'IT05612093', 'Nguoi_lien_he' => 'Liên hệ NCC011', 'So_dien_thoai' => '+00 000 000 011', 'Email' => 'export@ncc011.example', 'Trang_thai' => 'Đang giao dịch'],
+            ['Ma_ncc' => 'NCC012', 'Ten_ncc' => 'Masseria Tagaro', 'Quoc_gia' => 'Ý', 'Dia_chi' => 'Contrada Tagaro 38, 70010 Locorotondo, Italy', 'Ma_so_thue' => 'IT06723109', 'Nguoi_lien_he' => 'Liên hệ NCC012', 'So_dien_thoai' => '+00 000 000 012', 'Email' => 'export@ncc012.example', 'Trang_thai' => 'Đang giao dịch'],
+            ['Ma_ncc' => 'NCC013', 'Ten_ncc' => 'Domaine Saint André', 'Quoc_gia' => 'Pháp', 'Dia_chi' => 'Route de Pomerols, 34140 Mèze, France', 'Ma_so_thue' => 'FR48291038', 'Nguoi_lien_he' => 'Liên hệ NCC013', 'So_dien_thoai' => '+00 000 000 013', 'Email' => 'export@ncc013.example', 'Trang_thai' => 'Đang giao dịch'],
+            ['Ma_ncc' => 'NCC014', 'Ten_ncc' => 'Château Puybarbe', 'Quoc_gia' => 'Pháp', 'Dia_chi' => '1 Puybarbe, 33710 Mombrier, Bourg, France', 'Ma_so_thue' => 'FR82910345', 'Nguoi_lien_he' => 'Liên hệ NCC014', 'So_dien_thoai' => '+00 000 000 014', 'Email' => 'export@ncc014.example', 'Trang_thai' => 'Đang giao dịch'],
+            ['Ma_ncc' => 'NCC015', 'Ten_ncc' => 'Xavier Vignon', 'Quoc_gia' => 'Pháp', 'Dia_chi' => '18 Route de Courthézon, 84230 Châteauneuf-du-Pape, France', 'Ma_so_thue' => 'FR71920384', 'Nguoi_lien_he' => 'Liên hệ NCC015', 'So_dien_thoai' => '+00 000 000 015', 'Email' => 'export@ncc015.example', 'Trang_thai' => 'Đang giao dịch'],
+            ['Ma_ncc' => 'NCC016', 'Ten_ncc' => 'Château La Coste', 'Quoc_gia' => 'Pháp', 'Dia_chi' => '2750 Route de la Cride, 13610 Le Puy-Sainte-Réparade, France', 'Ma_so_thue' => 'FR65019283', 'Nguoi_lien_he' => 'Liên hệ NCC016', 'So_dien_thoai' => '+00 000 000 016', 'Email' => 'export@ncc016.example', 'Trang_thai' => 'Đang giao dịch'],
         ];
 
         foreach ($nhaCungCaps as $ncc) {
@@ -163,26 +163,26 @@ class RealDataSeeder extends Seeder
         // 3. 20 KHÁCH HÀNG B2B THỰC TẾ (Từ File 2, giữ SĐT chuẩn hóa 10 số)
         // =====================================================================
         $khachHangs = [
-            ['KH0005', 'CTCP Xây dựng & Phát triển Thương mại Hoàng Lâm', 'Doanh nghiệp', '0108112233', '0943388118', 'hoanglam.trade@gmail.com', 'Hà Nội', 'Đang giao dịch'],
-            ['KH0006', 'Công ty TNHH Xây dựng Shari Cons', 'Doanh nghiệp', '0108223344', '0965270588', 'sharicons@gmail.com', 'Cầu Giấy, Hà Nội', 'Đang giao dịch'],
-            ['KH0007', 'Hộ kinh doanh Delia Beauty Center', 'Doanh nghiệp', '0108334455', '0916881618', 'deliabeauty@gmail.com', 'Tòa A - 122 Xuân Thủy, Cầu Giấy, Hà Nội', 'Đang giao dịch'],
-            ['KH0008', 'Trung Tâm Chuyển Giao Spa Dưỡng Sinh', 'Doanh nghiệp', '0108445566', '0914799688', 'spaduongsinh@gmail.com', 'Tòa Sunsquare 21 Lê Đức Thọ, Mỹ Đình, Hà Nội', 'Đang giao dịch'],
-            ['KH0009', 'Công ty Kiến Trúc & Xây Dựng ArChicentury VN', 'Doanh nghiệp', '0108556677', '0976440244', 'archicentury@gmail.com', 'Số 16 ngõ 75 Trần Quang Diệu, Đống Đa, Hà Nội', 'Đang giao dịch'],
-            ['KH0010', 'Công ty TNHH Tiên Cát Tới', 'Doanh nghiệp', '0108667788', '0972553059', 'tiencattoi@gmail.com', 'Số 38 đường 2.2 KĐT Gamuda Garden, Hoàng Mai, Hà Nội', 'Đang giao dịch'],
-            ['KH0011', 'Công ty VNNA & Associates', 'Doanh nghiệp', '0108778899', '0986712699', 'contact@vnna.vn', 'D01 - L08 An Vượng Villa, Dương Nội, Hà Đông, Hà Nội', 'Đang giao dịch'],
-            ['KH0012', 'Nhà hàng 703 Beer', 'Doanh nghiệp', '0108889900', '0359360383', '703beer.hn@gmail.com', 'G3 Chung cư Vinhomes Green Bay, Mễ Trì, Hà Nội', 'Đang giao dịch'],
-            ['KH0013', 'Công ty TNHH Liên Minh Việt Nam', 'Doanh nghiệp', '0108990011', '0968463488', 'lienminhvn@gmail.com', '9 Hàng Muối, Hoàn Kiếm, Hà Nội', 'Đang giao dịch'],
-            ['KH0014', 'Công ty TNHH Thương mại Đầu tư Lucky Cat Việt Nam', 'Doanh nghiệp', '0109001122', '0902250587', 'luckycat.vn@gmail.com', 'Số 27 ngõ 97 Nguyễn Đổng Chi, Nam Từ Liêm, Hà Nội', 'Đang giao dịch'],
-            ['KH0015', 'CTCP Công nghệ và Giáo dục MSUN', 'Doanh nghiệp', '0109112233', '0374817577', 'info@msun.edu.vn', 'Sảnh S02 Vinhomes Smart City, Tây Mỗ, Hà Nội', 'Đang giao dịch'],
-            ['KH0016', 'Công ty TNHH Yori Hiroko Việt Nam', 'Doanh nghiệp', '0109223344', '0917946345', 'yorihiroko@gmail.com', 'M2 Mipec Kiến Hưng, Hà Đông, Hà Nội', 'Đang giao dịch'],
-            ['KH0017', 'Công ty CP Dịch vụ Ăn uống Green Food', 'Doanh nghiệp', '0109334455', '0975033969', 'greenfood.hn@gmail.com', 'Tòa HUD3, 121-123 Tô Hiệu, Hà Đông, Hà Nội', 'Đang giao dịch'],
-            ['KH0018', 'Công ty Cổ phần Pizza 4PS', 'Doanh nghiệp', '0312987654', '0908414102', 'anh.bt@pizza4ps.com', 'Quận 1, TP. Hồ Chí Minh', 'Đang giao dịch'],
-            ['KH0019', 'Công ty Cổ phần Tập đoàn Vàng bạc Đá quý DOJI', 'Doanh nghiệp', '0100365621', '0989146868', 'anh.ltq@doji.vn', 'Số 5 Lê Duẩn, Ba Đình, Hà Nội', 'Đang giao dịch'],
-            ['KH0020', 'Công ty Cổ phần Đầu tư Vua Nệm', 'Doanh nghiệp', '0107123456', '0904909181', 'anh.hoang@vuanem.com', 'Hai Bà Trưng, Hà Nội', 'Đang giao dịch'],
-            ['KH0021', 'Công ty Cổ phần Tập đoàn Masan', 'Doanh nghiệp', '0303576603', '02862563862', 'bac@msn.masangroup.com', 'Quận 1, TP. Hồ Chí Minh', 'Đang giao dịch'],
-            ['KH0022', 'Công ty Cổ phần Hàng không Vietjet', 'Doanh nghiệp', '0102325399', '0903736772', 'finance@vietjetair.com', 'Quận Tân Bình, TP. Hồ Chí Minh', 'Đang giao dịch'],
-            ['KH0023', 'Công ty Cổ phần Dịch vụ Cáp treo Bà Nà', 'Doanh nghiệp', '0400592682', '0905071075', 'anlh@banahills.com.vn', 'Hòa Vang, Đà Nẵng', 'Đang giao dịch'],
-            ['KH0024', 'Công ty TNHH Tư vấn Đầu tư Nguyên Bình', 'Doanh nghiệp', '0108797119', '0975728696', '0108797119nguyenbinh@gmail.com', 'Cầu Giấy, Hà Nội', 'Đang giao dịch'],
+            ['KH0005', 'Công ty TNHH Thương mại Minh Phát', 'Doanh nghiệp', '0199000005', '0900000005', 'lienhe@kh0005.example', 'Hà Nội', 'Đang giao dịch'],
+            ['KH0006', 'Công ty TNHH Xây dựng An Khang', 'Doanh nghiệp', '0199000006', '0900000006', 'lienhe@kh0006.example', 'Cầu Giấy, Hà Nội', 'Đang giao dịch'],
+            ['KH0007', 'Hộ kinh doanh Spa Hoa Lan', 'Doanh nghiệp', '0199000007', '0900000007', 'lienhe@kh0007.example', 'Cầu Giấy, Hà Nội', 'Đang giao dịch'],
+            ['KH0008', 'Trung tâm Dưỡng sinh Thanh Tâm', 'Doanh nghiệp', '0199000008', '0900000008', 'lienhe@kh0008.example', 'Mỹ Đình, Hà Nội', 'Đang giao dịch'],
+            ['KH0009', 'Công ty Kiến trúc Nhà Xanh', 'Doanh nghiệp', '0199000009', '0900000009', 'lienhe@kh0009.example', 'Đống Đa, Hà Nội', 'Đang giao dịch'],
+            ['KH0010', 'Công ty TNHH Phúc Lộc Thịnh', 'Doanh nghiệp', '0199000010', '0900000010', 'lienhe@kh0010.example', 'Hoàng Mai, Hà Nội', 'Đang giao dịch'],
+            ['KH0011', 'Công ty Tư vấn Đông Á', 'Doanh nghiệp', '0199000011', '0900000011', 'lienhe@kh0011.example', 'Hà Đông, Hà Nội', 'Đang giao dịch'],
+            ['KH0012', 'Nhà hàng Bia Phố Cổ', 'Doanh nghiệp', '0199000012', '0900000012', 'lienhe@kh0012.example', 'Mễ Trì, Hà Nội', 'Đang giao dịch'],
+            ['KH0013', 'Công ty TNHH Liên hiệp Bắc Việt', 'Doanh nghiệp', '0199000013', '0900000013', 'lienhe@kh0013.example', 'Hoàn Kiếm, Hà Nội', 'Đang giao dịch'],
+            ['KH0014', 'Công ty TNHH Đầu tư Mèo Vàng', 'Doanh nghiệp', '0199000014', '0900000014', 'lienhe@kh0014.example', 'Nam Từ Liêm, Hà Nội', 'Đang giao dịch'],
+            ['KH0015', 'CTCP Giáo dục Ánh Dương', 'Doanh nghiệp', '0199000015', '0900000015', 'lienhe@kh0015.example', 'Tây Mỗ, Hà Nội', 'Đang giao dịch'],
+            ['KH0016', 'Công ty TNHH Hương Nhật', 'Doanh nghiệp', '0199000016', '0900000016', 'lienhe@kh0016.example', 'Hà Đông, Hà Nội', 'Đang giao dịch'],
+            ['KH0017', 'CTCP Dịch vụ Ăn uống Lá Xanh', 'Doanh nghiệp', '0199000017', '0900000017', 'lienhe@kh0017.example', 'Hà Đông, Hà Nội', 'Đang giao dịch'],
+            ['KH0018', 'CTCP Nhà hàng Mặt Trời', 'Doanh nghiệp', '0199000018', '0900000018', 'lienhe@kh0018.example', 'Quận 1, TP. Hồ Chí Minh', 'Đang giao dịch'],
+            ['KH0019', 'CTCP Trang sức Kim Ngân', 'Doanh nghiệp', '0199000019', '0900000019', 'lienhe@kh0019.example', 'Ba Đình, Hà Nội', 'Đang giao dịch'],
+            ['KH0020', 'CTCP Nội thất Giấc Êm', 'Doanh nghiệp', '0199000020', '0900000020', 'lienhe@kh0020.example', 'Hai Bà Trưng, Hà Nội', 'Đang giao dịch'],
+            ['KH0021', 'CTCP Thực phẩm Hưng Thịnh', 'Doanh nghiệp', '0199000021', '0900000021', 'lienhe@kh0021.example', 'Quận 1, TP. Hồ Chí Minh', 'Đang giao dịch'],
+            ['KH0022', 'CTCP Du lịch Cánh Én', 'Doanh nghiệp', '0199000022', '0900000022', 'lienhe@kh0022.example', 'Quận Tân Bình, TP. Hồ Chí Minh', 'Đang giao dịch'],
+            ['KH0023', 'CTCP Du lịch Núi Mây', 'Doanh nghiệp', '0199000023', '0900000023', 'lienhe@kh0023.example', 'Hòa Vang, Đà Nẵng', 'Đang giao dịch'],
+            ['KH0024', 'Công ty TNHH Tư vấn Đầu tư Bình An', 'Doanh nghiệp', '0199000024', '0900000024', 'lienhe@kh0024.example', 'Cầu Giấy, Hà Nội', 'Đang giao dịch'],
         ];
 
         foreach ($khachHangs as $kh) {
@@ -302,7 +302,7 @@ class RealDataSeeder extends Seeder
                     'Sdt_nguoi_nhan' => $khInfo?->So_dien_thoai ?? '0901234567',
                     'Dia_chi_giao_hang' => $khInfo?->Dia_chi ?? 'Hà Nội',
                     'Tong_tien_hang' => $sl * $giaBan,
-                    'Trang_thai' => 'Hoàn tất',
+                    'Trang_thai' => 'Hoàn thành',
                 ]
             );
 
@@ -384,7 +384,7 @@ class RealDataSeeder extends Seeder
                     'Thoi_diem_xac_nhan' => date('Y-m-d 15:00:00', strtotime($ngay . ' +4 days')),
                     'So_phieu_giao_ncc' => 'DN-' . substr($maPn, -4),
                     'Dot_giao_cuoi' => true,
-                    'Trang_thai' => 'Hoàn tất',
+                    'Trang_thai' => 'Đã nhập kho',
                 ]
             );
 
@@ -481,7 +481,7 @@ class RealDataSeeder extends Seeder
                 'Sdt_nguoi_nhan' => '0359360383',
                 'Dia_chi_giao_hang' => 'G3 Chung cư Vinhomes Green Bay, Mễ Trì, Hà Nội',
                 'Tong_tien_hang' => 6 * 368000,
-                'Trang_thai' => 'Đang giao hàng',
+                'Trang_thai' => 'Đang giao',
             ]
         );
         ChiTietDonBan::updateOrCreate(
@@ -493,7 +493,7 @@ class RealDataSeeder extends Seeder
             [
                 'Ma_don_hang_ban' => 'DB-2026-0002',
                 'Ngay_tao' => date('Y-m-d', strtotime('-1 day')),
-                'Trang_thai_giao_hang' => 'Đang giao hàng',
+                'Trang_thai_giao_hang' => 'Đang giao',
                 'Don_vi_van_chuyen' => 'Giao Hàng Nhanh',
                 'Ma_van_don' => 'GHN-SW-8821',
                 'Ma_nguoi_xuat' => 'ND0003',
@@ -529,8 +529,8 @@ class RealDataSeeder extends Seeder
             [
                 'Ma_don_hang_ban' => 'DB-2026-0003',
                 'Ngay_tao' => date('Y-m-d', strtotime('-3 days')),
-                'Trang_thai_giao_hang' => 'Giao thất bại',
-                'Trang_thai_hoan_hang' => 'Chờ hoàn hàng',
+                'Trang_thai_giao_hang' => 'Giao hàng thất bại',
+                'Trang_thai_hoan_hang' => 'Chờ xử lý',
                 'Don_vi_van_chuyen' => 'Ahamove',
                 'Ma_van_don' => 'AHA-99021',
                 'Ma_nguoi_xuat' => 'ND0003',

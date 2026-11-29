@@ -73,7 +73,7 @@ class DashboardController extends Controller
     public function qlKho(): View
     {
         $user = Auth::user();
-        $maKho = $user->Ma_kho ?? 'KHO_HN';
+        $maKho = $user->Ma_kho;
         $kho = Kho::find($maKho);
 
         // Action cards từ NotificationService
@@ -140,7 +140,7 @@ class DashboardController extends Controller
     public function nvKho(): View
     {
         $user = Auth::user();
-        $maKho = $user->Ma_kho ?? 'KHO_HN';
+        $maKho = $user->Ma_kho;
         $kho = Kho::find($maKho);
 
         // Action cards từ NotificationService

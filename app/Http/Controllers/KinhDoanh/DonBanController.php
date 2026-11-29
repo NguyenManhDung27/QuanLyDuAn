@@ -113,24 +113,34 @@ class DonBanController extends Controller
             return back()->withInput()->with('error', 'Phiếu phải có ít nhất một sản phẩm với số lượng > 0.');
         }
 
-        // Kiểm tra tồn khả dụng trước khi mở transaction
-        foreach ($items as $it) {
-            $maSp = $it['ma_san_pham'];
-            $sl   = (int) $it['so_luong'];
-            $sp   = SanPham::find($maSp);
-
-            if (!$sp->Gia_niem_yet) {
-                return back()->withInput()->with('error', "Sản phẩm {$sp->Ten_san_pham} chưa có giá niêm yết, không thể lập đơn.");
-            }
-
-            $kha_dung = StockService::getTonKhaDung($maKho, $maSp);
-            if ($sl > $kha_dung) {
-                return back()->withInput()->with('error', "Sản phẩm {$sp->Ten_san_pham}: số lượng đặt ({$sl}) vượt tồn khả dụng ({$kha_dung} chai).");
-            }
+        if ($items->pluck('ma_san_pham')->duplicates()->isNotEmpty()) {
+            return back()->withInput()->with('error', 'Một sản phẩm không được xuất hiện hai lần trên cùng một đơn bán.');
         }
 
         try {
             $donBan = DB::transaction(function () use ($request, $user, $maKho, $items) {
+                // Khóa tồn kho trước, rồi kiểm tra lại tồn khả dụng trong transaction (BR10, 03 §2)
+                StockService::khoaTonKho($maKho, [], $items->pluck('ma_san_pham')->all());
+
+                $kho = Kho::whereKey($maKho)->where('Trang_thai', 'Hoạt động')->first();
+                if (!$kho) {
+                    throw new \Exception('Kho xuất đã ngừng hoạt động, không lập đơn được.');
+                }
+
+                foreach ($items as $it) {
+                    $sp = SanPham::find($it['ma_san_pham']);
+                    if ($sp->Trang_thai !== 'Đang kinh doanh') {
+                        throw new \Exception("{$sp->Ten_san_pham} đã ngừng kinh doanh, không lập đơn được.");
+                    }
+                    if (!$sp->Gia_niem_yet) {
+                        throw new \Exception("{$sp->Ten_san_pham} chưa có giá niêm yết, không lập đơn được.");
+                    }
+                    $khaDung = StockService::getTonKhaDung($maKho, $sp->Ma_san_pham);
+                    if ((int) $it['so_luong'] > $khaDung) {
+                        throw new \Exception("{$sp->Ten_san_pham} chỉ còn {$khaDung} chai khả dụng tại {$kho->Ten_kho}.");
+                    }
+                }
+
                 $maDon   = CodeGenerator::generateMaDonBan();
                 $maPhieuXuat = CodeGenerator::generateMaPhieuXuat();
                 $tongTien = 0;
@@ -185,7 +195,6 @@ class DonBanController extends Controller
                     'Ma_don_hang_ban'     => $maDon,
                     'Ngay_tao'            => now()->toDateString(),
                     'Trang_thai_giao_hang'=> 'Đang chuẩn bị hàng',
-                    'Trang_thai_hoan_hang'=> 'Chưa xử lý',
                 ]);
 
                 // Phân bổ lô FIFO (F12) cho từng sản phẩm
@@ -205,21 +214,7 @@ class DonBanController extends Controller
 
                     // Trừ số đang giữ cho các phiếu xuất khác
                     foreach ($lots as $lot) {
-                        $dangGiuLo = (int) DB::table('Chi_tiet_phieu_xuat as ct')
-                            ->join('Phieu_xuat_kho as px', 'px.Ma_phieu_xuat', '=', 'ct.Ma_phieu_xuat')
-                            ->join('Don_hang_ban as db', 'db.Ma_don_hang_ban', '=', 'px.Ma_don_hang_ban')
-                            ->where('px.Trang_thai_giao_hang', 'Đang chuẩn bị hàng')
-                            ->where('db.Ma_kho', $maKho)
-                            ->where(function ($q) use ($lot) {
-                                $q->where('ct.Ma_lo_thuc_xuat', $lot->Ma_lo)
-                                  ->orWhere(function ($q2) use ($lot) {
-                                      $q2->where('ct.Ma_lo_phan_bo', $lot->Ma_lo)
-                                         ->whereNull('ct.Ma_lo_thuc_xuat');
-                                  });
-                            })
-                            ->sum('ct.So_luong');
-
-                        $khaDungLo = max(0, (int)$lot->Ton_thuc - $dangGiuLo);
+                        $khaDungLo = StockService::getKhaDungLo($maKho, $lot->Ma_lo);
 
                         if ($khaDungLo <= 0 || $slConLai <= 0) {
                             continue;
@@ -345,7 +340,14 @@ class DonBanController extends Controller
             'ly_do_huy' => 'required|string|max:500',
         ], ['ly_do_huy.required' => 'Bắt buộc nhập lý do hủy đơn.']);
 
+        try {
         DB::transaction(function () use ($donBan, $request) {
+            // Khóa đơn rồi kiểm tra lại: kho có thể vừa xuất kho đơn này (BR13)
+            $donBan = DonHangBan::whereKey($donBan->Ma_don_hang_ban)->lockForUpdate()->firstOrFail();
+            if ($donBan->Trang_thai !== 'Đang chuẩn bị hàng') {
+                throw new \Exception(StockService::MSG_DA_XU_LY);
+            }
+
             // Chuyển phiếu xuất sang Đã hủy (giải phóng hàng giữ)
             PhieuXuatKho::where('Ma_don_hang_ban', $donBan->Ma_don_hang_ban)
                 ->update(['Trang_thai_giao_hang' => 'Đã hủy']);
@@ -358,6 +360,9 @@ class DonBanController extends Controller
 
             ActivityLogger::log('Hủy đơn bán', 'Đơn hàng bán', "Hủy đơn {$donBan->Ma_don_hang_ban}: {$request->input('ly_do_huy')}", $donBan);
         });
+        } catch (\Exception $e) {
+            return back()->with('error', $e->getMessage());
+        }
 
         return redirect()->route('kinh-doanh.don-ban.index')
             ->with('success', "Đã hủy đơn hàng {$donBan->Ma_don_hang_ban}.");

@@ -266,13 +266,27 @@ class NhapKhoController extends Controller
                 'ghi_chu_xu_ly_hoan.required' => 'Bắt buộc nhập ghi chú / lý do không nhập kho.',
             ]);
 
-            $px->update([
-                'Trang_thai_hoan_hang' => 'Đã xử lý – không nhập kho',
-                'Thoi_diem_xu_ly_hoan' => now(),
-                'Ghi_chu_xu_ly_hoan' => $request->input('ghi_chu_xu_ly_hoan'),
-            ]);
+            try {
+                DB::transaction(function () use ($px, $request, $maPhieuXuat) {
+                    // Chỉ phiếu giao thành công chưa xử lý hoàn, hoặc giao thất bại đang chờ xử lý (04 §4.2)
+                    $px = PhieuXuatKho::whereKey($px->Ma_phieu_xuat)->lockForUpdate()->firstOrFail();
+                    $choPhep = ($px->Trang_thai_giao_hang === 'Giao thành công' && $px->Trang_thai_hoan_hang === null)
+                        || ($px->Trang_thai_giao_hang === 'Giao hàng thất bại' && $px->Trang_thai_hoan_hang === 'Chờ xử lý');
+                    if (!$choPhep) {
+                        throw new \Exception(StockService::MSG_DA_XU_LY);
+                    }
 
-            ActivityLogger::log('Xử lý hoàn hàng', 'Phiếu xuất kho', "Xác nhận không nhập kho cho phiếu xuất {$maPhieuXuat}: {$request->input('ghi_chu_xu_ly_hoan')}", $px);
+                    $px->update([
+                        'Trang_thai_hoan_hang' => 'Đã xử lý – không nhập kho',
+                        'Thoi_diem_xu_ly_hoan' => now(),
+                        'Ghi_chu_xu_ly_hoan' => $request->input('ghi_chu_xu_ly_hoan'),
+                    ]);
+
+                    ActivityLogger::log('Xử lý hoàn hàng', 'Phiếu xuất kho', "Xác nhận không nhập kho cho phiếu xuất {$maPhieuXuat}: {$request->input('ghi_chu_xu_ly_hoan')}", $px);
+                });
+            } catch (\Exception $e) {
+                return back()->withInput()->with('error', $e->getMessage());
+            }
 
             return redirect()->route('nv-kho.phieu-nhap.index')
                 ->with('success', "Đã xác nhận không nhập kho cho phiếu xuất {$maPhieuXuat}.");
@@ -280,6 +294,7 @@ class NhapKhoController extends Controller
 
         // Nhánh 2: Nhập lại kho
         $request->validate([
+            'loai_nhap' => 'required|in:Khách trả hàng,Hoàn giao thất bại',
             'ly_do_tra_hang' => 'required|string|max:1000',
             'ghi_chu_xu_ly_hoan' => 'nullable|string|max:1000',
             'items' => 'required|array|min:1',
@@ -348,11 +363,11 @@ class NhapKhoController extends Controller
 
                 ActivityLogger::log('Tạo phiếu nhập', 'Phiếu nhập kho', "Tạo phiếu nhập hoàn {$maPhieu} từ phiếu xuất {$px->Ma_phieu_xuat}", $phieu);
 
+                // Xác nhận ngay trong cùng transaction: lỗi BR15 thì không để lại phiếu nháp
+                StockService::nhapKho($phieu);
+
                 return $phieu;
             });
-
-            // Mặc định thực hiện xác nhận nhập kho
-            StockService::nhapKho($phieu);
 
             return redirect()->route('nv-kho.phieu-nhap.show', $phieu->Ma_phieu_nhap)
                 ->with('success', "Đã xác nhận nhập kho thành công cho phiếu hoàn {$phieu->Ma_phieu_nhap}.");

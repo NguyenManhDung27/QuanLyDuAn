@@ -270,7 +270,9 @@ class PhieuXuatController extends Controller
         $user  = auth()->user();
         $maKho = $user->Ma_kho;
 
-        $phieuXuat = PhieuXuatKho::where('Ma_phieu_xuat', $ma)->firstOrFail();
+        $phieuXuat = PhieuXuatKho::whereHas('donHangBan', fn ($q) => $q->where('Ma_kho', $maKho))
+            ->where('Ma_phieu_xuat', $ma)
+            ->firstOrFail();
         $maLoGoc   = $request->input('ma_lo_goc');
         $loGoc     = Lo::findOrFail($maLoGoc);
         $maSp      = $loGoc->Ma_san_pham;
@@ -290,21 +292,7 @@ class PhieuXuatController extends Controller
         $tongKhaDung = 0;
 
         foreach ($lots as $l) {
-            // Tính số đang giữ trên lô này (trừ cho chính phiếu xuất này nếu có)
-            $dangGiu = (int) DB::table('Chi_tiet_phieu_xuat as ct')
-                ->join('Phieu_xuat_kho as px', 'px.Ma_phieu_xuat', '=', 'ct.Ma_phieu_xuat')
-                ->join('Don_hang_ban as db', 'db.Ma_don_hang_ban', '=', 'px.Ma_don_hang_ban')
-                ->where('px.Trang_thai_giao_hang', 'Đang chuẩn bị hàng')
-                ->where('db.Ma_kho', $maKho)
-                ->where(function ($q) use ($l) {
-                    $q->where('ct.Ma_lo_thuc_xuat', $l->Ma_lo)
-                      ->orWhere(function ($q2) use ($l) {
-                          $q2->where('ct.Ma_lo_phan_bo', $l->Ma_lo)->whereNull('ct.Ma_lo_thuc_xuat');
-                      });
-                })
-                ->sum('ct.So_luong');
-
-            $khaDung = max(0, (int) $l->Ton_thuc - $dangGiu);
+            $khaDung = StockService::getKhaDungLo($maKho, $l->Ma_lo);
 
             // Kiểm tra lô có đang kiểm kê không
             $biKiemKe = StockService::kiemTraLoDangKiemKe($maKho, [$l->Ma_lo]);
