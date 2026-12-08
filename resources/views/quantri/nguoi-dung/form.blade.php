@@ -127,12 +127,12 @@
         <label style="display: block; font-size: 13px; font-weight: 600; color: #241417; margin-bottom: 8px;">
           Vai trò người dùng <span style="color: #C81E1E;">*</span>
         </label>
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px;">
           @foreach($danhSachVaiTro as $vt)
             @php
               $selected = old('Ma_vai_tro', $user->Ma_vai_tro ?? 'NV_KHO') == $vt->Ma_vai_tro;
             @endphp
-            <label style="display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-radius: 8px; border: 1px solid {{ $selected ? '#8B1E2D' : '#EADFDC' }}; background: {{ $selected ? '#FAF5F3' : '#FFFFFF' }}; cursor: pointer; transition: all 0.15s ease;">
+            <label class="role-option-card" style="display: flex; align-items: center; gap: 8px; padding: 11px 12px; border-radius: 8px; border: 1px solid {{ $selected ? '#8B1E2D' : '#EADFDC' }}; background: {{ $selected ? '#FAF5F3' : '#FFFFFF' }}; cursor: pointer; transition: all 0.15s ease; white-space: nowrap;">
               <input type="radio" name="Ma_vai_tro" value="{{ $vt->Ma_vai_tro }}" {{ $selected ? 'checked' : '' }} onchange="toggleKhoRequirement(this.value);" style="accent-color: #8B1E2D;">
               <span style="font-size: 13px; font-weight: 600; color: #241417;">{{ $vt->Ten_vai_tro }}</span>
             </label>
@@ -194,7 +194,21 @@
 </div>
 
 <script>
+  function updateRoleCardStyles() {
+    document.querySelectorAll('.role-option-card').forEach(function(card) {
+      const radio = card.querySelector('input[type="radio"]');
+      if (radio && radio.checked) {
+        card.style.borderColor = '#8B1E2D';
+        card.style.background = '#FAF5F3';
+      } else {
+        card.style.borderColor = '#EADFDC';
+        card.style.background = '#FFFFFF';
+      }
+    });
+  }
+
   function toggleKhoRequirement(role) {
+    updateRoleCardStyles();
     const star = document.getElementById('kho-required-star');
     const select = document.getElementById('select-kho');
     const note = document.getElementById('kho-note');

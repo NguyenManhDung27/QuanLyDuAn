@@ -252,13 +252,13 @@
           <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500; color: #241417;">
             <span>{{ $isKhach ? 'Lý do khách trả hàng' : 'Lý do hàng hoàn về' }} <strong style="color: #8B1E2D;">*</strong></span>
             <textarea name="ly_do_tra_hang" rows="2" placeholder="Nhập lý do chi tiết..."
-                      style="padding: 10px 12px; border-radius: 8px; border: 1px solid #DCCAC6; font: inherit; font-size: 14px; resize: vertical;"></textarea>
+                      style="padding: 10px 12px; border-radius: 8px; border: 1px solid #DCCAC6; font: inherit; font-size: 14px; resize: vertical;">{{ old('ly_do_tra_hang') }}</textarea>
           </label>
 
           <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500; color: #241417;">
             <span>Ghi chú xử lý hoàn (bắt buộc nếu nhận lại ít hơn số đã xuất)</span>
             <textarea name="ghi_chu_xu_ly_hoan" rows="2" placeholder="Bắt buộc ghi rõ nếu nhận lại ít hơn số đã xuất. VD: 2 chai vỡ khi vận chuyển về"
-                      style="padding: 10px 12px; border-radius: 8px; border: 1px solid #DCCAC6; font: inherit; font-size: 14px; resize: vertical;"></textarea>
+                      style="padding: 10px 12px; border-radius: 8px; border: 1px solid #DCCAC6; font: inherit; font-size: 14px; resize: vertical;">{{ old('ghi_chu_xu_ly_hoan') }}</textarea>
           </label>
 
           <span style="font-size: 13px; color: #6B5559;">
@@ -279,7 +279,7 @@
           <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500; color: #241417;">
             <span>Lý do / Ghi chú không nhập kho <strong style="color: #8B1E2D;">*</strong></span>
             <textarea id="out_ghi_chu" name="out_ghi_chu" rows="3" placeholder="Ghi rõ lý do không thể nhập lại kho (hàng hỏng toàn bộ, khách không trả lại hàng, v.v.)..."
-                      style="padding: 10px 12px; border-radius: 8px; border: 1px solid #DCCAC6; font: inherit; font-size: 14px; resize: vertical;"></textarea>
+                      style="padding: 10px 12px; border-radius: 8px; border: 1px solid #DCCAC6; font: inherit; font-size: 14px; resize: vertical;">{{ old('out_ghi_chu') }}</textarea>
           </label>
 
           <div style="display: flex; flex-direction: column; gap: 6px; padding: 14px 18px; border-radius: 10px; background: #FDF6EA; border: 1px solid #F0D9B0; font-size: 13px; color: #3B2A2D;">
@@ -301,7 +301,7 @@
     </form>
 
     <script>
-      function selectSlip(maPx, items) {
+      function selectSlip(maPx, items, oldItems) {
         document.getElementById('xuLyHoanForm').style.display = 'flex';
         document.getElementById('form_ma_phieu_xuat').value = maPx;
         document.getElementById('sectionTitle').innerText = '2. Xử lý hàng của phiếu xuất ' + maPx;
@@ -310,6 +310,10 @@
         tbody.innerHTML = '';
 
         items.forEach(function(it, idx) {
+          var val = (oldItems && oldItems[idx] && oldItems[idx].so_luong_nhap !== undefined)
+            ? oldItems[idx].so_luong_nhap
+            : it.so_luong_xuat;
+
           var tr = document.createElement('tr');
           tr.style.borderTop = '1px solid #F0E6E3';
           tr.innerHTML =
@@ -318,12 +322,41 @@
             '<td style="padding: 12px 16px; text-align: right; color: #4A3A3D;">' + it.so_luong_xuat + '</td>' +
             '<td style="padding: 12px 16px; text-align: right;">' +
               '<input type="hidden" name="items[' + idx + '][ma_lo]" value="' + it.ma_lo + '">' +
-              '<input type="number" name="items[' + idx + '][so_luong_nhap]" value="' + it.so_luong_xuat + '" min="0" max="' + it.so_luong_xuat + '" ' +
+              '<input type="number" name="items[' + idx + '][so_luong_nhap]" value="' + val + '" min="0" max="' + it.so_luong_xuat + '" ' +
                      'style="height: 38px; width: 90px; padding: 0 8px; border-radius: 6px; border: 1px solid #DCCAC6; font: inherit; font-size: 14px; text-align: right;">' +
             '</td>';
           tbody.appendChild(tr);
         });
       }
+
+      document.addEventListener('DOMContentLoaded', function() {
+        var oldPx = @json(old('ma_phieu_xuat'));
+        var oldItems = @json(old('items'));
+        var oldMode = @json(old('mode', 'in'));
+
+        if (oldPx) {
+          var radio = document.getElementById('radio_' + oldPx);
+          if (radio) {
+            radio.checked = true;
+            var row = radio.closest('tr');
+            if (row && row.getAttribute('onclick')) {
+              var match = row.getAttribute('onclick').match(/selectSlip\([^,]+,\s*(\[[\s\S]*?\])\);/);
+              if (match && match[1]) {
+                try {
+                  selectSlip(oldPx, JSON.parse(match[1]), oldItems);
+                } catch (e) {}
+              }
+            }
+          }
+          if (oldMode === 'out') {
+            var modeOut = document.querySelector('input[name="mode"][value="out"]');
+            if (modeOut) {
+              modeOut.checked = true;
+              toggleMode('out');
+            }
+          }
+        }
+      });
 
       function toggleMode(mode) {
         if (mode === 'in') {

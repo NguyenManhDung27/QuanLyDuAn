@@ -59,7 +59,7 @@
       </label>
 
       <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500;">
-        Nhà cung cấp <span style="color: #9B1C1C;">*</span>
+        <span>Nhà cung cấp <span style="color: #9B1C1C;">*</span></span>
         <select name="Ma_ncc" required style="height: 42px; padding: 0 10px; border-radius: 8px; border: 1px solid #DCCAC6; font: inherit; font-size: 14px; background: #FFFFFF; color: #241417;">
           <option value="">-- Chọn nhà cung cấp --</option>
           @foreach($nhacungcaps as $ncc)
@@ -76,7 +76,7 @@
       </label>
 
       <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500;">
-        Ngày dự kiến nhận đủ <span style="color: #9B1C1C;">*</span>
+        <span>Ngày dự kiến nhận đủ <span style="color: #9B1C1C;">*</span></span>
         <input type="date" name="Ngay_du_kien_nhan_du" value="{{ old('Ngay_du_kien_nhan_du', now()->addDays(14)->toDateString()) }}" required style="height: 42px; padding: 0 10px; border-radius: 8px; border: 1px solid #DCCAC6; font: inherit; font-size: 14px; background: #FFFFFF; color: #241417;">
       </label>
 

@@ -15,7 +15,7 @@
     </div>
     <a href="{{ route('kinh-doanh.don-ban.create') }}" style="display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 20px; border-radius: 8px; border: 0; background: #8B1E2D; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,0.08); white-space: nowrap;" onmouseover="this.style.background='#6E1423';" onmouseout="this.style.background='#8B1E2D';">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-      <span>+ Lập đơn bán mới</span>
+      <span>Lập đơn bán mới</span>
     </a>
   </div>
 

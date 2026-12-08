@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\QuanTri;
 
 use App\Http\Controllers\Controller;
+use App\Mail\TaiKhoanMoiMail;
 use App\Models\Kho;
 use App\Models\NguoiDung;
 use App\Models\VaiTro;
@@ -11,6 +12,8 @@ use App\Services\CodeGenerator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 
 class NguoiDungController extends Controller
@@ -88,7 +91,7 @@ class NguoiDungController extends Controller
                 'string',
                 'max:50',
                 'unique:Nguoi_dung,Ten_dang_nhap',
-                'regex:/^[a-zA-Z0-9_]+$/',
+                'regex:/^[a-zA-Z0-9_.]+$/',
             ],
             'Email' => 'required|email|max:100|unique:Nguoi_dung,Email',
             'So_dien_thoai' => 'nullable|string|max:20',
@@ -98,7 +101,7 @@ class NguoiDungController extends Controller
             'Ho_ten.required' => 'Vui lòng nhập họ tên.',
             'Ten_dang_nhap.required' => 'Vui lòng nhập tên đăng nhập.',
             'Ten_dang_nhap.unique' => 'Tên đăng nhập này đã được sử dụng.',
-            'Ten_dang_nhap.regex' => 'Tên đăng nhập chỉ gồm chữ không dấu, số và gạch dưới (không khoảng trắng).',
+            'Ten_dang_nhap.regex' => 'Tên đăng nhập chỉ gồm chữ không dấu, số, dấu chấm và gạch dưới (không khoảng trắng).',
             'Email.required' => 'Vui lòng nhập email.',
             'Email.email' => 'Email không đúng định dạng.',
             'Email.unique' => 'Email này đã được sử dụng.',
@@ -137,8 +140,20 @@ class NguoiDungController extends Controller
 
             DB::commit();
 
+            $mailSent = false;
+            try {
+                Mail::to($user->Email)->send(new TaiKhoanMoiMail($user, $tempPassword));
+                $mailSent = true;
+            } catch (\Throwable $e) {
+                Log::warning("Không gửi được email tạo tài khoản {$user->Ma_nguoi_dung}: " . $e->getMessage());
+            }
+
+            $message = $mailSent
+                ? "Đã lưu người dùng {$user->Ma_nguoi_dung} và gửi thông tin đăng nhập về email {$user->Email}. (Mật khẩu tạm: {$tempPassword})"
+                : "Đã lưu người dùng {$user->Ma_nguoi_dung}. Chưa gửi được email tự động — vui lòng bàn giao mật khẩu tạm: {$tempPassword}";
+
             return redirect()->route('quantri.nguoi-dung.index')
-                ->with('success', "Đã lưu người dùng {$user->Ma_nguoi_dung}. Mật khẩu tạm thời cấp cho người dùng: {$tempPassword}");
+                ->with('success', $message);
         } catch (\Exception $e) {
             DB::rollBack();
             return back()->withErrors(['general' => 'Có lỗi xảy ra: ' . $e->getMessage()])->withInput();

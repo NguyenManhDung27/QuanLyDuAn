@@ -345,14 +345,26 @@ class NhapKhoController extends Controller
                     'Trang_thai' => 'Đang cập nhật',
                 ]);
 
+                $daXuatTheoLo = [];
+                foreach ($px->chiTiets as $ctPx) {
+                    $maLoXuat = $ctPx->Ma_lo_thuc_xuat ?: $ctPx->Ma_lo_phan_bo;
+                    $daXuatTheoLo[$maLoXuat] = ($daXuatTheoLo[$maLoXuat] ?? 0) + (int) $ctPx->So_luong;
+                }
+
+                $ghiChuHoan = $request->input('ghi_chu_xu_ly_hoan');
                 foreach ($items as $it) {
                     $sl = (int) ($it['so_luong_nhap'] ?? 0);
-                    if ($sl > 0) {
+                    $slXuat = $daXuatTheoLo[$it['ma_lo']] ?? 0;
+                    // Chỉ hoàn giao thất bại mới ghi nhận phần thiếu là hao hụt; khách trả hàng có thể chỉ trả một phần
+                    $slHaoHut = $loaiNhap === 'Hoàn giao thất bại' ? max(0, $slXuat - $sl) : 0;
+
+                    if ($sl > 0 || $slHaoHut > 0) {
                         ChiTietPhieuNhap::create([
                             'Ma_phieu_nhap' => $maPhieu,
                             'Ma_lo' => $it['ma_lo'],
                             'So_luong_nhap' => $sl,
-                            'So_luong_hao_hut' => 0,
+                            'So_luong_hao_hut' => $slHaoHut,
+                            'Ly_do_hao_hut' => $slHaoHut > 0 ? $ghiChuHoan : null,
                         ]);
                     }
                 }

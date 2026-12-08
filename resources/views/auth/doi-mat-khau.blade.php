@@ -6,7 +6,7 @@
   <div class="breadcrumb-box">
     <span class="breadcrumb-path">Tài khoản / Đổi mật khẩu</span>
     <h1 class="page-title">Đổi mật khẩu</h1>
-    <p class="page-desc">Mở từ nút Đổi mật khẩu trên header. Màn này giống nhau cho mọi vai trò.</p>
+    <p class="page-desc">Cập nhật mật khẩu đăng nhập cho tài khoản của bạn.</p>
   </div>
 
   @if(session('success'))

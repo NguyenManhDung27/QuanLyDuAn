@@ -285,7 +285,7 @@
       <form method="POST" action="{{ route('kho.don-dat-hang.huy', $don->Ma_don_dat_hang) }}" style="display: flex; flex-direction: column; gap: 14px;">
         @csrf
         <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500;">
-          Lý do hủy <span style="color: #9B1C1C;">*</span>
+          <span>Lý do hủy <span style="color: #9B1C1C;">*</span></span>
           <textarea name="ly_do_huy" required rows="3" placeholder="Nhập lý do hủy đơn..." style="padding: 10px 12px; border-radius: 8px; border: 1px solid #DCCAC6; font: inherit; font-size: 14px; resize: vertical;"></textarea>
         </label>
 
@@ -312,7 +312,7 @@
       <form method="POST" action="{{ route('kho.don-dat-hang.ngay-du-kien', $don->Ma_don_dat_hang) }}" style="display: flex; flex-direction: column; gap: 14px;">
         @csrf
         <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500;">
-          Ngày dự kiến mới <span style="color: #9B1C1C;">*</span>
+          <span>Ngày dự kiến mới <span style="color: #9B1C1C;">*</span></span>
           <input type="date" name="ngay_du_kien_nhan_du" value="{{ $don->Ngay_du_kien_nhan_du ? $don->Ngay_du_kien_nhan_du->format('Y-m-d') : '' }}" required style="height: 42px; padding: 0 12px; border-radius: 8px; border: 1px solid #DCCAC6; font: inherit; font-size: 14px;">
         </label>
 
@@ -337,7 +337,7 @@
       <form method="POST" action="{{ route('kho.don-dat-hang.dong-thieu', $don->Ma_don_dat_hang) }}" style="display: flex; flex-direction: column; gap: 14px;">
         @csrf
         <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500;">
-          Lý do đóng thiếu <span style="color: #9B1C1C;">*</span>
+          <span>Lý do đóng thiếu <span style="color: #9B1C1C;">*</span></span>
           <textarea name="ly_do_dong_thieu" required rows="3" placeholder="Nhập lý do đóng thiếu (VD: Nhà cung cấp hết hàng, báo không giao tiếp)..." style="padding: 10px 12px; border-radius: 8px; border: 1px solid #DCCAC6; font: inherit; font-size: 14px; resize: vertical;"></textarea>
         </label>
 

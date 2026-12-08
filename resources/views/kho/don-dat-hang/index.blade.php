@@ -10,7 +10,7 @@
       <span>Mua hàng</span> &nbsp;/&nbsp; <strong style="color: #241417;">Đơn đặt hàng</strong>
     </div>
     <h1 style="font-size: 26px; font-weight: 700; color: #241417; margin: 0;">Đơn đặt hàng</h1>
-    <p style="margin: 0; font-size: 14px; color: #6B5559;">Đề xuất đã được Kế toán duyệt sẽ chuyển sang danh sách này, giữ nguyên mã.</p>
+    <p style="margin: 0; font-size: 14px; color: #6B5559;">Theo dõi các đơn đặt hàng đã được Kế toán phê duyệt và tiến độ giao hàng từ nhà cung cấp.</p>
   </div>
 
   {{-- Thông báo Alerts --}}

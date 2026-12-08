@@ -544,6 +544,45 @@ class RealDataSeeder extends Seeder
             ['So_luong' => 6, 'Gia_von_xuat' => $giaVonMap['SP0018'] ?? 348000]
         );
 
+        // 6.4b. Thêm 1 đơn GIAO THẤT BẠI (DB-2026-0004 / PX-2026-0004) để test hoàn hàng
+        DonHangBan::updateOrCreate(
+            ['Ma_don_hang_ban' => 'DB-2026-0004'],
+            [
+                'Ma_khach_hang' => 'KH0007',
+                'Ma_kho' => 'HN',
+                'Ma_nguoi_lap' => 'ND0005',
+                'Thoi_diem_xac_nhan' => date('Y-m-d 09:30:00', strtotime('-2 days')),
+                'Ten_nguoi_nhan' => 'Hộ kinh doanh Spa Hoa Lan',
+                'Sdt_nguoi_nhan' => '0900000007',
+                'Dia_chi_giao_hang' => 'Cầu Giấy, Hà Nội',
+                'Tong_tien_hang' => 4 * 468000,
+                'Trang_thai' => 'Giao thất bại',
+            ]
+        );
+        ChiTietDonBan::updateOrCreate(
+            ['Ma_don_hang_ban' => 'DB-2026-0004', 'Ma_san_pham' => 'SP0013'],
+            ['So_luong' => 4, 'Don_gia_ban' => 468000, 'Chiet_khau' => 0]
+        );
+        PhieuXuatKho::updateOrCreate(
+            ['Ma_phieu_xuat' => 'PX-2026-0004'],
+            [
+                'Ma_don_hang_ban' => 'DB-2026-0004',
+                'Ngay_tao' => date('Y-m-d', strtotime('-2 days')),
+                'Trang_thai_giao_hang' => 'Giao hàng thất bại',
+                'Trang_thai_hoan_hang' => 'Chờ xử lý',
+                'Don_vi_van_chuyen' => 'Giao Hàng Nhanh',
+                'Ma_van_don' => 'GHN-44812',
+                'Ma_nguoi_xuat' => 'ND0003',
+                'Thoi_diem_xuat_kho' => date('Y-m-d 11:00:00', strtotime('-2 days')),
+                'Thoi_diem_ket_qua_giao' => date('Y-m-d 16:30:00', strtotime('-1 day')),
+                'Ly_do_giao_that_bai' => 'Khách đổi lịch nhận sang tuần sau, không liên hệ được khi giao.',
+            ]
+        );
+        ChiTietPhieuXuat::updateOrCreate(
+            ['Ma_phieu_xuat' => 'PX-2026-0004', 'Ma_lo_phan_bo' => 'L2408', 'Ma_lo_thuc_xuat' => 'L2408'],
+            ['So_luong' => 4, 'Gia_von_xuat' => $giaVonMap['SP0013'] ?? 304000]
+        );
+
         // 6.5. Phiếu kiểm kê CHỜ DUYỆT (có chênh lệch để QL Kho duyệt điều chỉnh tồn)
         PhieuKiemKe::updateOrCreate(
             ['Ma_phieu_kiem_ke' => 'KK-2026-0002'],

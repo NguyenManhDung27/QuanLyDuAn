@@ -11,7 +11,7 @@
         <span>Phê duyệt</span> &nbsp;/&nbsp; <strong style="color: #241417;">Đề xuất nhập kho</strong>
       </div>
       <h1 style="margin: 0; font-size: 26px; font-weight: 700; color: #241417;">Đề xuất nhập kho</h1>
-      <p style="margin: 0; font-size: 14px; color: #6B5559;">Đề xuất do Quản lý kho 2 kho gửi lên.</p>
+      <p style="margin: 0; font-size: 14px; color: #6B5559;">Danh sách đề xuất nhập hàng từ các kho gửi lên để Kế toán phê duyệt.</p>
     </div>
   </div>
 

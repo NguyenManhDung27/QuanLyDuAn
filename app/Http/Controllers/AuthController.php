@@ -40,8 +40,12 @@ class AuthController extends Controller
 
         if ($user->Trang_thai === 'Khóa') {
             ActivityLogger::log('Đăng nhập sai', 'Người dùng', "Đăng nhập thất bại: Tài khoản đang bị khóa ({$user->Ten_dang_nhap})", $user);
+            $message = $this->isAdminLocked($user)
+                ? 'Tài khoản của bạn đã bị khóa bởi quản trị viên. Vui lòng liên hệ quản trị viên để được hỗ trợ.'
+                : 'Tài khoản của bạn đã bị khóa do nhập sai mật khẩu nhiều lần. Vui lòng liên hệ quản trị viên hoặc dùng tính năng Quên mật khẩu.';
+
             return back()->withErrors([
-                'Ten_dang_nhap' => 'Tài khoản của bạn đã bị khóa. Vui lòng liên hệ quản trị viên hoặc dùng tính năng Quên mật khẩu.',
+                'Ten_dang_nhap' => $message,
             ])->withInput($request->only('Ten_dang_nhap'));
         }
 
@@ -195,6 +199,14 @@ class AuthController extends Controller
             'Email.email' => 'Email không đúng định dạng.',
         ]);
 
+        $targetUser = NguoiDung::where('Email', $request->Email)->first();
+        if ($targetUser && $this->isAdminLocked($targetUser)) {
+            ActivityLogger::log('Đăng nhập sai', 'Người dùng', "Từ chối gửi liên kết đặt lại mật khẩu vì tài khoản đang bị quản trị viên khóa ({$targetUser->Ten_dang_nhap})", $targetUser);
+            return back()->withErrors([
+                'Email' => 'Tài khoản này đang bị quản trị viên khóa. Vui lòng liên hệ quản trị viên để được hỗ trợ.',
+            ]);
+        }
+
         $status = Password::sendResetLink($request->only('Email'));
 
         if ($status === Password::RESET_LINK_SENT) {
@@ -232,6 +244,13 @@ class AuthController extends Controller
             'Mat_khau.regex' => 'Mật khẩu mới phải có cả chữ và số.',
         ]);
 
+        $targetUser = NguoiDung::where('Email', $request->Email)->first();
+        if ($targetUser && $this->isAdminLocked($targetUser)) {
+            return back()->withErrors([
+                'Email' => 'Tài khoản này đang bị quản trị viên khóa. Không thể tự đặt lại mật khẩu.',
+            ]);
+        }
+
         $status = Password::reset(
             [
                 'Email' => $request->Email,
@@ -256,6 +275,14 @@ class AuthController extends Controller
         }
 
         return back()->withErrors(['Email' => 'Đường dẫn đặt lại mật khẩu không hợp lệ hoặc đã hết hạn.']);
+    }
+
+    /**
+     * Phân biệt tài khoản bị Quản trị viên khóa tay với tài khoản tự khóa do nhập sai mật khẩu >= 5 lần.
+     */
+    private function isAdminLocked(NguoiDung $user): bool
+    {
+        return $user->Trang_thai === 'Khóa' && (int) ($user->So_lan_sai_mat_khau ?? 0) < 5;
     }
 
     /**
