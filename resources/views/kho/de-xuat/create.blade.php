@@ -25,7 +25,7 @@
         Lưu
       </button>
 
-      <button type="submit" name="action" value="send" onclick="return confirm('Gửi đề xuất cho Kế toán duyệt? Sau khi gửi sẽ không sửa được trừ khi thu hồi.');" style="height: 42px; padding: 0 20px; border-radius: 8px; border: 0; background: #8B1E2D; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,0.08); transition: background 0.15s ease;" onmouseover="this.style.background='#6E1423';" onmouseout="this.style.background='#8B1E2D';">
+      <button type="submit" name="action" value="send" onclick="return swConfirmSubmit(this, 'Gửi đề xuất cho Kế toán duyệt? Sau khi gửi sẽ không sửa được trừ khi thu hồi.');" style="height: 42px; padding: 0 20px; border-radius: 8px; border: 0; background: #8B1E2D; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,0.08); transition: background 0.15s ease;" onmouseover="this.style.background='#6E1423';" onmouseout="this.style.background='#8B1E2D';">
         Gửi duyệt
       </button>
     </div>

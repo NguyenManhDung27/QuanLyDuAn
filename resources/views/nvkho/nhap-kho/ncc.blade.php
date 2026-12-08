@@ -87,7 +87,7 @@
               <td style="padding: 12px 16px;">
                 <div style="display: flex; flex-direction: column; gap: 4px;">
                   <span style="font-weight: 600; color: #241417;">{{ $sp->Ten_san_pham }}</span>
-                  <span style="font-size: 12px; color: #6B5559;">{{ $sp->Ma_san_pham }} · {{ $sp->Nien_vu ?? '' }} · {{ $sp->Dung_tich_ml }}ml</span>
+                  <span style="font-size: 12px; color: #6B5559;">{{ $sp->Ma_san_pham }} · {{ $sp->Nien_vu ?? '' }} · {{ $sp->Dung_tich }}ml</span>
                   <button type="button" onclick="addExtraRow('{{ $maSp }}', '{{ addslashes($sp->Ten_san_pham) }}', this)"
                           style="align-self: flex-start; padding: 0; border: 0; background: none; color: #8B1E2D; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; text-decoration: underline; margin-top: 4px;">
                     + Thêm lô cho sản phẩm này

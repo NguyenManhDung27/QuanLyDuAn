@@ -47,7 +47,7 @@
     {{-- Nút hành động theo trạng thái --}}
     <div style="display: flex; flex-wrap: wrap; gap: 10px;">
       @if($don->Trang_thai === 'Chờ phê duyệt')
-        <form method="POST" action="{{ route('kho.de-xuat.thu-hoi', $don->Ma_don_dat_hang) }}" onsubmit="return confirm('Thu hồi đề xuất về trạng thái Đang cập nhật để sửa?');">
+        <form method="POST" action="{{ route('kho.de-xuat.thu-hoi', $don->Ma_don_dat_hang) }}" onsubmit="return swConfirmForm(this, 'Thu hồi đề xuất về trạng thái Đang cập nhật để sửa?');">
           @csrf
           <button type="submit" style="height: 42px; padding: 0 18px; border-radius: 8px; border: 1px solid #8B1E2D; background: #FFFFFF; color: #8B1E2D; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;">
             Thu hồi
@@ -58,7 +58,7 @@
           Hủy đơn
         </button>
 
-        <form method="POST" action="{{ route('kho.don-dat-hang.gui-ncc', $don->Ma_don_dat_hang) }}" onsubmit="return confirm('Xác nhận đã gửi đơn cho nhà cung cấp? Từ lúc này đơn không sửa hay hủy được nữa.');">
+        <form method="POST" action="{{ route('kho.don-dat-hang.gui-ncc', $don->Ma_don_dat_hang) }}" onsubmit="return swConfirmForm(this, 'Xác nhận đã gửi đơn cho nhà cung cấp? Từ lúc này đơn không sửa hay hủy được nữa.');">
           @csrf
           <button type="submit" style="height: 42px; padding: 0 20px; border-radius: 8px; border: 0; background: #8B1E2D; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,0.08);">
             Xác nhận đã gửi NCC

@@ -21,7 +21,7 @@
     @if($mode === 'Sửa')
       <div style="display: flex; align-items: center; gap: 10px;">
         {{-- Nút Khóa / Mở khóa --}}
-        <form method="POST" action="{{ route('quantri.nguoi-dung.toggle-lock', $user->Ma_nguoi_dung) }}" onsubmit="return confirm('{{ $user->Trang_thai === 'Khóa' ? 'Mở khóa tài khoản này? Người dùng sẽ có thể đăng nhập lại.' : 'Khóa tài khoản này? Người dùng sẽ không thể đăng nhập vào hệ thống.' }}');">
+        <form method="POST" action="{{ route('quantri.nguoi-dung.toggle-lock', $user->Ma_nguoi_dung) }}" onsubmit="return swConfirmForm(this, '{{ $user->Trang_thai === 'Khóa' ? 'Mở khóa tài khoản này? Người dùng sẽ có thể đăng nhập lại.' : 'Khóa tài khoản này? Người dùng sẽ không thể đăng nhập vào hệ thống.' }}');">
           @csrf
           @if($user->Trang_thai === 'Khóa')
             <button type="submit" style="display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 16px; border-radius: 8px; border: 1px solid #0E9F6E; background: #DEF7EC; color: #03543F; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;">
@@ -37,7 +37,7 @@
         </form>
 
         {{-- Nút Xóa (chỉ xóa được khi chưa phát sinh chứng từ) --}}
-        <form method="POST" action="{{ route('quantri.nguoi-dung.destroy', $user->Ma_nguoi_dung) }}" onsubmit="return confirm('Xóa người dùng này? Thao tác này không thể khôi phục.');">
+        <form method="POST" action="{{ route('quantri.nguoi-dung.destroy', $user->Ma_nguoi_dung) }}" onsubmit="return swConfirmForm(this, 'Xóa người dùng này? Thao tác này không thể khôi phục.');">
           @csrf
           @method('DELETE')
           <button type="submit" style="display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 16px; border-radius: 8px; border: 1px solid #EADFDC; background: #FFFFFF; color: #C81E1E; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;" onmouseover="this.style.background='#FDE8E8';" onmouseout="this.style.background='#FFFFFF';">

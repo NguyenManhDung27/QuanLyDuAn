@@ -28,7 +28,7 @@
     {{-- Actions khi Đang cập nhật --}}
     @if($slip->Trang_thai === 'Đang cập nhật')
       <div style="display: flex; flex-wrap: wrap; gap: 10px;">
-        <form method="POST" action="{{ route('nv-kho.phieu-nhap.destroy', $slip->Ma_phieu_nhap) }}" onsubmit="return confirm('Bạn có chắc chắn muốn xóa phiếu nhập kho này?');">
+        <form method="POST" action="{{ route('nv-kho.phieu-nhap.destroy', $slip->Ma_phieu_nhap) }}" onsubmit="return swConfirmForm(this, 'Bạn có chắc chắn muốn xóa phiếu nhập kho này?');">
           @csrf
           @method('DELETE')
           <button type="submit"
@@ -43,7 +43,7 @@
             Xác nhận nhập kho
           </button>
         @else
-          <form method="POST" action="{{ route('nv-kho.phieu-nhap.xac-nhan', $slip->Ma_phieu_nhap) }}" onsubmit="return confirm('Xác nhận nhập kho? Sau khi xác nhận hàng sẽ được cộng vào tồn thực và tính lại giá vốn.');">
+          <form method="POST" action="{{ route('nv-kho.phieu-nhap.xac-nhan', $slip->Ma_phieu_nhap) }}" onsubmit="return swConfirmForm(this, 'Xác nhận nhập kho? Sau khi xác nhận hàng sẽ được cộng vào tồn thực và tính lại giá vốn.');">
             @csrf
             <button type="submit"
                     style="height: 42px; padding: 0 20px; border-radius: 8px; border: 0; background: #8B1E2D; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: background 0.15s ease;"
@@ -159,7 +159,7 @@
               <td style="padding: 12px 16px; font-weight: 500; color: #241417;">
                 <div>{{ $sp->Ten_san_pham ?? '—' }}</div>
                 <div style="font-size: 12px; color: #6B5559;">
-                  {{ $sp->Ma_san_pham ?? '' }} · {{ $sp->Nien_vu ?? '' }} · {{ $sp->Dung_tich_ml ?? '' }}ml
+                  {{ $sp->Ma_san_pham ?? '' }} · {{ $sp->Nien_vu ?? '' }} · {{ $sp->Dung_tich ?? '' }}ml
                 </div>
               </td>
               <td style="padding: 12px 16px; font-weight: 600; color: #241417;">{{ $ct->Ma_lo }}</td>

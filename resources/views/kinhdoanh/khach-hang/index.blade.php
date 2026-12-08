@@ -210,7 +210,7 @@
 
         <div style="display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 10px; margin-top: 6px;">
           @if($selectedKh)
-            <button type="button" onclick="if(confirm('Bạn có chắc chắn muốn xóa khách hàng {{ $selectedKh->Ma_khach_hang }} không?')) { document.getElementById('delete-kh-form').submit(); }" style="height: 40px; padding: 0 16px; border-radius: 8px; border: 0; background: #FDE8E8; color: #9B1C1C; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; margin-right: auto;">
+            <button type="button" onclick="swConfirmById('delete-kh-form', 'Bạn có chắc chắn muốn xóa khách hàng {{ $selectedKh->Ma_khach_hang }} không?');" style="height: 40px; padding: 0 16px; border-radius: 8px; border: 0; background: #FDE8E8; color: #9B1C1C; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; margin-right: auto;">
               Xóa
             </button>
           @endif

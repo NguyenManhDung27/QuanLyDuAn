@@ -560,6 +560,197 @@
     })();
   </script>
 
+  {{-- Modal Xác nhận dùng chung Soul Wine --}}
+  <div id="swConfirmModal" style="display: none; position: fixed; inset: 0; background: rgba(36, 20, 23, 0.45); z-index: 2000; align-items: center; justify-content: center; padding: 16px;">
+    <div style="background: #FFFFFF; border: 1px solid #EADFDC; border-radius: 14px; width: 440px; max-width: 100%; padding: 24px; box-shadow: 0 20px 40px rgba(36, 20, 23, 0.2); display: flex; flex-direction: column; gap: 16px;">
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <span style="width: 36px; height: 36px; border-radius: 999px; background: #F6ECEA; color: #8B1E2D; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+        </span>
+        <h3 style="margin: 0; font-size: 17px; font-weight: 700; color: #241417;">Xác nhận thao tác</h3>
+      </div>
+
+      <p id="swConfirmMessage" style="margin: 0; font-size: 14px; line-height: 1.55; color: #4A3A3D;"></p>
+
+      <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 4px;">
+        <button type="button" id="swConfirmCancelBtn" style="height: 40px; padding: 0 18px; border-radius: 8px; border: 1px solid #DCCAC6; background: #FFFFFF; color: #241417; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer;">
+          Hủy bỏ
+        </button>
+        <button type="button" id="swConfirmOkBtn" style="height: 40px; padding: 0 20px; border-radius: 8px; border: 0; background: #8B1E2D; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;">
+          Xác nhận
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      const modal = document.getElementById('swConfirmModal');
+      const msgEl = document.getElementById('swConfirmMessage');
+      const okBtn = document.getElementById('swConfirmOkBtn');
+      const cancelBtn = document.getElementById('swConfirmCancelBtn');
+      let pendingAction = null;
+
+      function closeSwConfirm() {
+        modal.style.display = 'none';
+        pendingAction = null;
+      }
+
+      function openSwConfirm(message, onConfirm) {
+        msgEl.textContent = message;
+        pendingAction = onConfirm;
+        modal.style.display = 'flex';
+        okBtn.focus();
+      }
+
+      cancelBtn.addEventListener('click', closeSwConfirm);
+      modal.addEventListener('click', function(e) {
+        if (e.target === modal) closeSwConfirm();
+      });
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && modal.style.display === 'flex') closeSwConfirm();
+      });
+      okBtn.addEventListener('click', function() {
+        const fn = pendingAction;
+        closeSwConfirm();
+        if (typeof fn === 'function') fn();
+      });
+
+      window.swConfirmSubmit = function(btn, message) {
+        if (btn.dataset.swConfirmed === '1') {
+          delete btn.dataset.swConfirmed;
+          return true;
+        }
+        if (btn.form && !btn.form.checkValidity()) {
+          btn.form.reportValidity();
+          return false;
+        }
+        openSwConfirm(message, function() {
+          btn.dataset.swConfirmed = '1';
+          btn.click();
+        });
+        return false;
+      };
+
+      window.swConfirmForm = function(form, message) {
+        if (form.dataset.swConfirmed === '1') {
+          delete form.dataset.swConfirmed;
+          return true;
+        }
+        openSwConfirm(message, function() {
+          form.dataset.swConfirmed = '1';
+          form.submit();
+        });
+        return false;
+      };
+
+      window.swConfirmById = function(formId, message) {
+        openSwConfirm(message, function() {
+          const f = document.getElementById(formId);
+          if (f) f.submit();
+        });
+      };
+
+      // Việt hóa toàn bộ thông báo HTML5 validation mặc định của trình duyệt
+      document.addEventListener('invalid', function(e) {
+        const el = e.target;
+        if (!el || !el.validity) return;
+        if (el.validity.valueMissing) {
+          el.setCustomValidity(el.tagName === 'SELECT' ? 'Vui lòng chọn một mục trong danh sách.' : 'Vui lòng điền thông tin này.');
+        } else if (el.validity.typeMismatch && el.type === 'email') {
+          el.setCustomValidity('Vui lòng nhập đúng định dạng email.');
+        } else if (el.validity.rangeUnderflow) {
+          el.setCustomValidity('Giá trị phải lớn hơn hoặc bằng ' + el.min + '.');
+        } else if (el.validity.rangeOverflow) {
+          el.setCustomValidity('Giá trị phải nhỏ hơn hoặc bằng ' + el.max + '.');
+        } else if (el.validity.patternMismatch) {
+          el.setCustomValidity('Giá trị nhập không đúng định dạng yêu cầu.');
+        }
+      }, true);
+
+      function clearSwValidity(e) {
+        if (e.target && typeof e.target.setCustomValidity === 'function') {
+          e.target.setCustomValidity('');
+        }
+      }
+      document.addEventListener('input', clearSwValidity, true);
+      document.addEventListener('change', clearSwValidity, true);
+
+      // Tìm kiếm trực tiếp theo ký tự nhập (Live Search) cho các form GET danh sách
+      let liveSearchTimer = null;
+      let liveSearchAbort = null;
+
+      function runLiveSearch(form) {
+        const params = new URLSearchParams(new FormData(form));
+        const action = form.getAttribute('action') || window.location.pathname;
+        const url = action + (params.toString() ? '?' + params.toString() : '');
+
+        if (liveSearchAbort) liveSearchAbort.abort();
+        liveSearchAbort = new AbortController();
+
+        fetch(url, {
+          signal: liveSearchAbort.signal,
+          headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        })
+          .then(res => res.ok ? res.text() : null)
+          .then(html => {
+            if (!html) return;
+            const doc = new DOMParser().parseFromString(html, 'text/html');
+            const curMain = document.querySelector('.app-main');
+            const newMain = doc.querySelector('.app-main');
+            if (!curMain || !newMain) return;
+
+            const curTables = curMain.querySelectorAll('table');
+            const newTables = newMain.querySelectorAll('table');
+            if (curTables.length > 0 && curTables.length === newTables.length) {
+              curTables.forEach((curTbl, idx) => {
+                const newTbl = newTables[idx];
+                const curBody = curTbl.querySelector('tbody');
+                const newBody = newTbl.querySelector('tbody');
+                if (curBody && newBody) {
+                  curBody.innerHTML = newBody.innerHTML;
+                }
+                const curFoot = curTbl.querySelector('tfoot');
+                const newFoot = newTbl.querySelector('tfoot');
+                if (curFoot && newFoot) {
+                  curFoot.innerHTML = newFoot.innerHTML;
+                }
+              });
+            }
+
+            const curNav = curMain.querySelector('nav[aria-label="Phân trang"]');
+            const newNav = newMain.querySelector('nav[aria-label="Phân trang"]');
+            if (curNav && newNav) {
+              curNav.outerHTML = newNav.outerHTML;
+            } else if (curNav && !newNav) {
+              curNav.innerHTML = '';
+              curNav.style.display = 'none';
+            } else if (!curNav && newNav && curTables.length > 0) {
+              const lastTableWrap = curTables[curTables.length - 1].parentElement;
+              if (lastTableWrap) {
+                lastTableWrap.insertAdjacentElement('afterend', newNav);
+              }
+            }
+
+            window.history.replaceState(null, '', url);
+          })
+          .catch(() => {});
+      }
+
+      document.addEventListener('input', function(e) {
+        const input = e.target;
+        if (!input || !input.matches('form[method="GET"] input[type="text"], form[method="GET"] input[type="search"], form[method="GET"] input[name="nien_vu"]')) {
+          return;
+        }
+        const form = input.closest('form');
+        if (!form) return;
+
+        clearTimeout(liveSearchTimer);
+        liveSearchTimer = setTimeout(() => runLiveSearch(form), 260);
+      });
+    })();
+  </script>
+
   @stack('scripts')
 </body>
 </html>

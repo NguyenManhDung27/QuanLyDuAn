@@ -90,7 +90,7 @@
 
       <div style="display: flex; flex-direction: column; gap: 4px;">
         <span style="font-size: 12px; color: #6B5559;">Dự kiến nhận đủ</span>
-        <span style="font-weight: 600; color: #241417;">{{ $don->Ngay_du_kien_nhan ? date('d/m/Y', strtotime($don->Ngay_du_kien_nhan)) : '—' }}</span>
+        <span style="font-weight: 600; color: #241417;">{{ $don->Ngay_du_kien_nhan_du ? date('d/m/Y', strtotime($don->Ngay_du_kien_nhan_du)) : '—' }}</span>
       </div>
 
       @if($don->Ma_nguoi_duyet)
@@ -146,7 +146,7 @@
               <td style="padding: 12px 16px; font-weight: 500; color: #241417;">
                 <div>{{ $sp->Ten_san_pham ?? $ct->Ma_san_pham }}</div>
                 <div style="font-size: 12px; color: #6B5559;">
-                  {{ $sp->Ma_san_pham }} · {{ $sp->Nien_vu ?? 'NV' }} · {{ $sp->Dung_tich_ml ?? '750' }}ml · {{ $sp->Nong_do_con ? $sp->Nong_do_con . '%' : '—' }}
+                  {{ $sp->Ma_san_pham }} · {{ $sp->Nien_vu ?? 'NV' }} · {{ $sp->Dung_tich ?? '750' }}ml · {{ $sp->Nong_do_con ? $sp->Nong_do_con . '%' : '—' }}
                 </div>
               </td>
               <td style="padding: 12px 16px; text-align: right; font-weight: 600; color: #241417;">
@@ -182,7 +182,7 @@
 
     <div style="display: flex; justify-content: flex-end; align-items: baseline; gap: 12px; padding-top: 12px; font-size: 15px; border-top: 1px solid #F0E6E3;">
       <span style="color: #6B5559;">Tổng giá trị (chưa thuế):</span>
-      <span style="font-size: 18px; font-weight: 700; color: #6E1423;">{{ number_format($don->Tong_tien, 0, ',', '.') }} VNĐ</span>
+      <span style="font-size: 18px; font-weight: 700; color: #6E1423;">{{ number_format($don->Tong_gia_tri, 0, ',', '.') }} VNĐ</span>
     </div>
 
     <p style="margin: 0; font-size: 13px; color: #6B5559; line-height: 1.5;">

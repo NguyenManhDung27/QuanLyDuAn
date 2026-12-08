@@ -90,14 +90,6 @@
               <td colspan="4" style="padding: 12px 16px; text-align: right; font-weight: 700;">Tổng tiền hàng</td>
               <td style="padding: 12px 16px; text-align: right; font-weight: 700; font-size: 16px; color: #8B1E2D;">{{ number_format($donBan->Tong_tien_hang) }} đ</td>
             </tr>
-            <tr style="background: #FDFAF8;">
-              <td colspan="4" style="padding: 4px 16px; text-align: right; color: #6B5559; font-size: 13px;">Thuế GTGT 8% (tham khảo)</td>
-              <td style="padding: 4px 16px; text-align: right; color: #6B5559; font-size: 13px;">{{ number_format(round($donBan->Tong_tien_hang * 0.08)) }} đ</td>
-            </tr>
-            <tr style="background: #FDFAF8;">
-              <td colspan="4" style="padding: 4px 16px 12px; text-align: right; font-weight: 700; color: #241417;">Tổng thanh toán (tham khảo)</td>
-              <td style="padding: 4px 16px 12px; text-align: right; font-weight: 700; color: #241417;">{{ number_format(round($donBan->Tong_tien_hang * 1.08)) }} đ</td>
-            </tr>
           </tfoot>
         </table>
       </div>

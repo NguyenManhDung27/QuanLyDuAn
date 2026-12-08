@@ -25,7 +25,7 @@
 
     <div style="display: flex; flex-wrap: wrap; gap: 10px;">
       @if($don->Trang_thai === 'Đang cập nhật')
-        <form method="POST" action="{{ route('kho.de-xuat.destroy', $don->Ma_don_dat_hang) }}" style="display: inline;" onsubmit="return confirm('Xóa đề xuất đang cập nhật này? Đề xuất chưa gửi duyệt nên sẽ bị xóa hẳn.');">
+        <form method="POST" action="{{ route('kho.de-xuat.destroy', $don->Ma_don_dat_hang) }}" style="display: inline;" onsubmit="return swConfirmForm(this, 'Xóa đề xuất đang cập nhật này? Đề xuất chưa gửi duyệt nên sẽ bị xóa hẳn.');">
           @csrf
           @method('DELETE')
           <button type="submit" style="height: 42px; padding: 0 16px; border-radius: 8px; border: 1px solid #DCCAC6; background: #FFFFFF; color: #8B1E2D; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: background 0.15s ease;" onmouseover="this.style.background='#FDE8E8';" onmouseout="this.style.background='#FFFFFF';">
@@ -37,7 +37,7 @@
           Lưu
         </button>
 
-        <button type="submit" form="proposalForm" name="action" value="send" onclick="return confirm('Gửi đề xuất cho Kế toán duyệt? Sau khi gửi sẽ không sửa được trừ khi thu hồi.');" style="height: 42px; padding: 0 20px; border-radius: 8px; border: 0; background: #8B1E2D; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,0.08); transition: background 0.15s ease;" onmouseover="this.style.background='#6E1423';" onmouseout="this.style.background='#8B1E2D';">
+        <button type="submit" form="proposalForm" name="action" value="send" onclick="return swConfirmSubmit(this, 'Gửi đề xuất cho Kế toán duyệt? Sau khi gửi sẽ không sửa được trừ khi thu hồi.');" style="height: 42px; padding: 0 20px; border-radius: 8px; border: 0; background: #8B1E2D; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,0.08); transition: background 0.15s ease;" onmouseover="this.style.background='#6E1423';" onmouseout="this.style.background='#8B1E2D';">
           Gửi duyệt
         </button>
       @elseif($don->Trang_thai === 'Từ chối')
@@ -49,7 +49,7 @@
           Lưu
         </button>
 
-        <button type="submit" form="proposalForm" name="action" value="send" onclick="return confirm('Gửi lại đề xuất đã sửa cho Kế toán duyệt?');" style="height: 42px; padding: 0 20px; border-radius: 8px; border: 0; background: #8B1E2D; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,0.08); transition: background 0.15s ease;" onmouseover="this.style.background='#6E1423';" onmouseout="this.style.background='#8B1E2D';">
+        <button type="submit" form="proposalForm" name="action" value="send" onclick="return swConfirmSubmit(this, 'Gửi lại đề xuất đã sửa cho Kế toán duyệt?');" style="height: 42px; padding: 0 20px; border-radius: 8px; border: 0; background: #8B1E2D; color: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,0.08); transition: background 0.15s ease;" onmouseover="this.style.background='#6E1423';" onmouseout="this.style.background='#8B1E2D';">
           Gửi lại
         </button>
       @endif

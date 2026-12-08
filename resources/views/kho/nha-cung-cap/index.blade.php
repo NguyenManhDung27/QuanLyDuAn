@@ -213,7 +213,7 @@
 
         <div style="display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 10px; margin-top: 6px;">
           @if($selectedNcc)
-            <button type="button" onclick="if(confirm('Bạn có chắc chắn muốn xóa nhà cung cấp {{ $selectedNcc->Ma_ncc }} không?')) { document.getElementById('delete-ncc-form').submit(); }" style="height: 40px; padding: 0 16px; border-radius: 8px; border: 0; background: #FDE8E8; color: #9B1C1C; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; margin-right: auto;">
+            <button type="button" onclick="swConfirmById('delete-ncc-form', 'Bạn có chắc chắn muốn xóa nhà cung cấp {{ $selectedNcc->Ma_ncc }} không?');" style="height: 40px; padding: 0 16px; border-radius: 8px; border: 0; background: #FDE8E8; color: #9B1C1C; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; margin-right: auto;">
               Xóa
             </button>
           @endif
