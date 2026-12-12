@@ -71,7 +71,7 @@
           </div>
           <div>
             <label style="display: block; font-size: 13px; font-weight: 600; color: #241417; margin-bottom: 4px;">SĐT người nhận *</label>
-            <input type="text" name="sdt_nguoi_nhan" id="sdt_nguoi_nhan" value="{{ old('sdt_nguoi_nhan') }}" placeholder="Số điện thoại"
+            <input type="tel" name="sdt_nguoi_nhan" id="sdt_nguoi_nhan" inputmode="numeric" maxlength="11" oninput="this.value=this.value.replace(/[^0-9]/g,'')" value="{{ old('sdt_nguoi_nhan') }}" placeholder="VD: 0901234567"
               style="width: 100%; height: 40px; padding: 0 10px; border-radius: 6px; border: 1px solid #D6C8C5; font: inherit; font-size: 14px; box-sizing: border-box;">
           </div>
           <div>

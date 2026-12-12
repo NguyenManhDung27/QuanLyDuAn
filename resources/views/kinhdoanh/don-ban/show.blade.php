@@ -142,7 +142,7 @@
               </div>
               <div>
                 <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px;">SĐT người nhận *</label>
-                <input type="text" name="sdt_nguoi_nhan" value="{{ $donBan->Sdt_nguoi_nhan }}"
+                <input type="tel" name="sdt_nguoi_nhan" inputmode="numeric" maxlength="11" oninput="this.value=this.value.replace(/[^0-9]/g,'')" value="{{ $donBan->Sdt_nguoi_nhan }}"
                   style="width: 100%; height: 36px; padding: 0 10px; border-radius: 6px; border: 1px solid #D6C8C5; font: inherit; font-size: 13px; box-sizing: border-box;">
               </div>
               <div style="grid-column: span 2;">

@@ -94,7 +94,7 @@ class NguoiDungController extends Controller
                 'regex:/^[a-zA-Z0-9_.]+$/',
             ],
             'Email' => 'required|email|max:100|unique:Nguoi_dung,Email',
-            'So_dien_thoai' => 'nullable|string|max:20',
+            'So_dien_thoai' => ['nullable', 'string', 'regex:/^0[0-9]{9,10}$/'],
             'Ma_vai_tro' => 'required|exists:Vai_tro,Ma_vai_tro',
             'Ma_kho' => 'nullable|exists:Kho,Ma_kho',
         ], [
@@ -105,6 +105,7 @@ class NguoiDungController extends Controller
             'Email.required' => 'Vui lòng nhập email.',
             'Email.email' => 'Email không đúng định dạng.',
             'Email.unique' => 'Email này đã được sử dụng.',
+            'So_dien_thoai.regex' => 'Số điện thoại phải bắt đầu bằng số 0 và gồm 10–11 chữ số.',
             'Ma_vai_tro.required' => 'Vui lòng chọn vai trò.',
             'Ma_vai_tro.exists' => 'Vai trò không hợp lệ.',
         ]);
@@ -188,13 +189,14 @@ class NguoiDungController extends Controller
         $request->validate([
             'Ho_ten' => 'required|string|max:100',
             'Email' => "required|email|max:100|unique:Nguoi_dung,Email,{$ma},Ma_nguoi_dung",
-            'So_dien_thoai' => 'nullable|string|max:20',
+            'So_dien_thoai' => ['nullable', 'string', 'regex:/^0[0-9]{9,10}$/'],
             'Ma_vai_tro' => 'required|exists:Vai_tro,Ma_vai_tro',
             'Ma_kho' => 'nullable|exists:Kho,Ma_kho',
         ], [
             'Ho_ten.required' => 'Vui lòng nhập họ tên.',
             'Email.required' => 'Vui lòng nhập email.',
             'Email.unique' => 'Email này đã được sử dụng bởi người dùng khác.',
+            'So_dien_thoai.regex' => 'Số điện thoại phải bắt đầu bằng số 0 và gồm 10–11 chữ số.',
             'Ma_vai_tro.required' => 'Vui lòng chọn vai trò.',
         ]);
 

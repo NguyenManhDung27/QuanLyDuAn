@@ -119,7 +119,7 @@
         <label style="display: block; font-size: 13px; font-weight: 600; color: #241417; margin-bottom: 6px;">
           Số điện thoại
         </label>
-        <input type="tel" name="So_dien_thoai" value="{{ old('So_dien_thoai', $user->So_dien_thoai) }}" placeholder="Nhập số điện thoại liên hệ" style="width: 100%; height: 42px; padding: 0 12px; border-radius: 8px; border: 1px solid #EADFDC; font: inherit; font-size: 14px; outline: none;">
+        <input type="tel" name="So_dien_thoai" inputmode="numeric" maxlength="11" oninput="this.value=this.value.replace(/[^0-9]/g,'')" value="{{ old('So_dien_thoai', $user->So_dien_thoai) }}" placeholder="VD: 0901234567 (10–11 số)" style="width: 100%; height: 42px; padding: 0 12px; border-radius: 8px; border: 1px solid #EADFDC; font: inherit; font-size: 14px; outline: none;">
       </div>
 
       {{-- Dòng 4: Vai trò --}}

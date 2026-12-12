@@ -98,12 +98,15 @@ class DonBanController extends Controller
             'ma_khach_hang'    => 'required|exists:Khach_hang,Ma_khach_hang',
             'ma_kho'           => 'required|exists:Kho,Ma_kho',
             'ten_nguoi_nhan'   => 'required|string|max:100',
-            'sdt_nguoi_nhan'   => 'required|string|max:20',
+            'sdt_nguoi_nhan'   => ['required', 'string', 'regex:/^0[0-9]{9,10}$/'],
             'dia_chi_giao_hang'=> 'required|string|max:255',
             'items'            => 'required|array|min:1',
             'items.*.ma_san_pham'   => 'required|exists:San_pham,Ma_san_pham',
             'items.*.so_luong'      => 'required|integer|min:1',
             'items.*.chiet_khau'    => 'nullable|numeric|min:0|max:100',
+        ], [
+            'sdt_nguoi_nhan.required' => 'Vui lòng nhập số điện thoại người nhận.',
+            'sdt_nguoi_nhan.regex'    => 'Số điện thoại người nhận phải bắt đầu bằng số 0 và gồm 10–11 chữ số.',
         ]);
 
         $maKho = $request->input('ma_kho');
@@ -302,8 +305,11 @@ class DonBanController extends Controller
 
         $request->validate([
             'ten_nguoi_nhan'    => 'required|string|max:100',
-            'sdt_nguoi_nhan'    => 'required|string|max:20',
+            'sdt_nguoi_nhan'    => ['required', 'string', 'regex:/^0[0-9]{9,10}$/'],
             'dia_chi_giao_hang' => 'required|string|max:255',
+        ], [
+            'sdt_nguoi_nhan.required' => 'Vui lòng nhập số điện thoại người nhận.',
+            'sdt_nguoi_nhan.regex'    => 'Số điện thoại người nhận phải bắt đầu bằng số 0 và gồm 10–11 chữ số.',
         ]);
 
         $donBan->update([

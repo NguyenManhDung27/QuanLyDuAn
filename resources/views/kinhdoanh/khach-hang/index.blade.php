@@ -190,7 +190,7 @@
 
           <label style="display: flex; flex-direction: column; gap: 5px; font-size: 13px; font-weight: 500;">
             Số điện thoại *
-            <input type="tel" name="So_dien_thoai" value="{{ old('So_dien_thoai', $selectedKh?->So_dien_thoai) }}" required placeholder="Số điện thoại" style="height: 40px; padding: 0 12px; border-radius: 8px; border: 1px solid #DCCAC6; font: inherit; font-size: 14px; color: #241417; background: #FFFFFF;">
+            <input type="tel" name="So_dien_thoai" inputmode="numeric" maxlength="11" oninput="this.value=this.value.replace(/[^0-9]/g,'')" value="{{ old('So_dien_thoai', $selectedKh?->So_dien_thoai) }}" required placeholder="VD: 0901234567 (10–11 số)" style="height: 40px; padding: 0 12px; border-radius: 8px; border: 1px solid #DCCAC6; font: inherit; font-size: 14px; color: #241417; background: #FFFFFF;">
           </label>
 
           <label style="display: flex; flex-direction: column; gap: 5px; font-size: 13px; font-weight: 500;">

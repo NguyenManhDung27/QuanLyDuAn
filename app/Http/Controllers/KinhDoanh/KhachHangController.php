@@ -55,7 +55,7 @@ class KhachHangController extends Controller
             'Ten_khach_hang' => 'required|string|max:255',
             'Loai_khach_hang' => 'required|in:Cá nhân,Doanh nghiệp',
             'Ma_so_thue' => 'nullable|string|max:20',
-            'So_dien_thoai' => 'required|string|max:20',
+            'So_dien_thoai' => ['required', 'string', 'regex:/^0[0-9]{9,10}$/'],
             'Email' => 'nullable|email|max:100',
             'Dia_chi' => 'nullable|string|max:255',
             'Trang_thai' => 'required|in:Đang giao dịch,Ngừng giao dịch',
@@ -63,6 +63,7 @@ class KhachHangController extends Controller
             'Ten_khach_hang.required' => 'Vui lòng nhập tên khách hàng',
             'Loai_khach_hang.required' => 'Vui lòng chọn loại khách hàng',
             'So_dien_thoai.required' => 'Vui lòng nhập số điện thoại',
+            'So_dien_thoai.regex' => 'Số điện thoại phải bắt đầu bằng số 0 và gồm 10–11 chữ số.',
             'Email.email' => 'Email không đúng định dạng',
         ]);
 
@@ -92,10 +93,16 @@ class KhachHangController extends Controller
             'Ten_khach_hang' => 'required|string|max:255',
             'Loai_khach_hang' => 'required|in:Cá nhân,Doanh nghiệp',
             'Ma_so_thue' => 'nullable|string|max:20',
-            'So_dien_thoai' => 'required|string|max:20',
+            'So_dien_thoai' => ['required', 'string', 'regex:/^0[0-9]{9,10}$/'],
             'Email' => 'nullable|email|max:100',
             'Dia_chi' => 'nullable|string|max:255',
             'Trang_thai' => 'required|in:Đang giao dịch,Ngừng giao dịch',
+        ], [
+            'Ten_khach_hang.required' => 'Vui lòng nhập tên khách hàng',
+            'Loai_khach_hang.required' => 'Vui lòng chọn loại khách hàng',
+            'So_dien_thoai.required' => 'Vui lòng nhập số điện thoại',
+            'So_dien_thoai.regex' => 'Số điện thoại phải bắt đầu bằng số 0 và gồm 10–11 chữ số.',
+            'Email.email' => 'Email không đúng định dạng',
         ]);
 
         $kh->update($validated);

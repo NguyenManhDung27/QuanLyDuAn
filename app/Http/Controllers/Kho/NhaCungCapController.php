@@ -58,12 +58,13 @@ class NhaCungCapController extends Controller
             'Dia_chi' => 'nullable|string|max:255',
             'Ma_so_thue' => 'nullable|string|max:20',
             'Nguoi_lien_he' => 'nullable|string|max:100',
-            'So_dien_thoai' => 'nullable|string|max:20',
+            'So_dien_thoai' => ['nullable', 'string', 'regex:/^[0-9+\-\s()]{8,20}$/'],
             'Email' => 'nullable|email|max:100',
             'Trang_thai' => 'required|in:Đang giao dịch,Ngừng giao dịch',
         ], [
             'Ten_ncc.required' => 'Vui lòng nhập tên nhà cung cấp',
             'Quoc_gia.required' => 'Vui lòng nhập quốc gia',
+            'So_dien_thoai.regex' => 'Số điện thoại nhà cung cấp không hợp lệ (8–20 ký tự số, dấu +, -, khoảng trắng).',
             'Email.email' => 'Email không đúng định dạng',
         ]);
 
@@ -95,9 +96,14 @@ class NhaCungCapController extends Controller
             'Dia_chi' => 'nullable|string|max:255',
             'Ma_so_thue' => 'nullable|string|max:20',
             'Nguoi_lien_he' => 'nullable|string|max:100',
-            'So_dien_thoai' => 'nullable|string|max:20',
+            'So_dien_thoai' => ['nullable', 'string', 'regex:/^[0-9+\-\s()]{8,20}$/'],
             'Email' => 'nullable|email|max:100',
             'Trang_thai' => 'required|in:Đang giao dịch,Ngừng giao dịch',
+        ], [
+            'Ten_ncc.required' => 'Vui lòng nhập tên nhà cung cấp',
+            'Quoc_gia.required' => 'Vui lòng nhập quốc gia',
+            'So_dien_thoai.regex' => 'Số điện thoại nhà cung cấp không hợp lệ (8–20 ký tự số, dấu +, -, khoảng trắng).',
+            'Email.email' => 'Email không đúng định dạng',
         ]);
 
         $ncc->update($validated);

@@ -198,7 +198,7 @@
 
           <label style="display: flex; flex-direction: column; gap: 5px; font-size: 13px; font-weight: 500;">
             Số điện thoại
-            <input type="tel" name="So_dien_thoai" value="{{ old('So_dien_thoai', $selectedNcc?->So_dien_thoai) }}" placeholder="Số điện thoại" style="height: 40px; padding: 0 12px; border-radius: 8px; border: 1px solid #DCCAC6; font: inherit; font-size: 14px; color: #241417; background: #FFFFFF;">
+            <input type="tel" name="So_dien_thoai" maxlength="20" value="{{ old('So_dien_thoai', $selectedNcc?->So_dien_thoai) }}" placeholder="VD: +33 5 56 ... hoặc 024..." style="height: 40px; padding: 0 12px; border-radius: 8px; border: 1px solid #DCCAC6; font: inherit; font-size: 14px; color: #241417; background: #FFFFFF;">
           </label>
         </div>
 
