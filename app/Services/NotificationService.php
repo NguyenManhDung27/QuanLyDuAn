@@ -26,6 +26,109 @@ class NotificationService
     }
 
     /**
+     * Lấy danh sách thẻ cho chuông thông báo, lọc > 0 và sắp xếp mới nhất lên trên
+     */
+    public static function getBellCards($user): array
+    {
+        if (!$user) {
+            return [];
+        }
+
+        $data = self::getRoleActionItems($user);
+        $cards = array_values(array_filter($data['cards'] ?? [], fn($c) => ($c['count'] ?? 0) > 0));
+        if (empty($cards)) {
+            return [];
+        }
+
+        $maKho = $user->Ma_kho;
+        $today = date('Y-m-d');
+
+        foreach ($cards as &$card) {
+            $rawDate = self::getLatestDateForCard($user, $card['id'] ?? '', $maKho, $today);
+            $card['latest_ts'] = $rawDate ? strtotime($rawDate) : 0;
+            $card['latest_label'] = $rawDate
+                ? 'Mới nhất: ' . (strlen($rawDate) > 10 ? date('d/m/Y H:i', strtotime($rawDate)) : date('d/m/Y', strtotime($rawDate)))
+                : '';
+        }
+        unset($card);
+
+        usort($cards, function ($a, $b) {
+            if ($b['latest_ts'] !== $a['latest_ts']) {
+                return $b['latest_ts'] <=> $a['latest_ts'];
+            }
+            return ($b['count'] ?? 0) <=> ($a['count'] ?? 0);
+        });
+
+        return $cards;
+    }
+
+    private static function getLatestDateForCard($user, string $cardId, ?string $maKho, string $today): ?string
+    {
+        try {
+            return match ($cardId) {
+                // Quản lý kho
+                'tu_choi' => DB::table('Don_dat_hang')
+                    ->where('Ma_kho', $maKho)->where('Trang_thai', 'Từ chối')
+                    ->max(DB::raw('COALESCE(Thoi_diem_duyet, Ngay_lap)')),
+                'chua_gui' => DB::table('Don_dat_hang')
+                    ->where('Ma_kho', $maKho)->where('Trang_thai', 'Chưa gửi NCC')
+                    ->max(DB::raw('COALESCE(Thoi_diem_duyet, Ngay_lap)')),
+                'can_xem_xet' => DB::table('Don_dat_hang')
+                    ->where('Ma_kho', $maKho)->whereIn('Trang_thai', ['Đã gửi NCC', 'Nhận một phần'])
+                    ->whereNotNull('Ngay_du_kien_nhan_du')->where('Ngay_du_kien_nhan_du', '<', $today)
+                    ->max('Ngay_du_kien_nhan_du'),
+                'kiem_ke_cho_duyet' => DB::table('Phieu_kiem_ke')
+                    ->where('Ma_kho', $maKho)->where('Trang_thai', 'Chờ duyệt')
+                    ->max('Thoi_diem_tao'),
+
+                // Nhân viên kho
+                'chuan_bi' => DB::table('Phieu_xuat_kho as px')
+                    ->join('Don_hang_ban as dhb', 'dhb.Ma_don_hang_ban', '=', 'px.Ma_don_hang_ban')
+                    ->where('dhb.Ma_kho', $maKho)->where('px.Trang_thai_giao_hang', 'Đang chuẩn bị hàng')
+                    ->max('dhb.Thoi_diem_xac_nhan'),
+                'dang_giao' => DB::table('Phieu_xuat_kho as px')
+                    ->join('Don_hang_ban as dhb', 'dhb.Ma_don_hang_ban', '=', 'px.Ma_don_hang_ban')
+                    ->where('dhb.Ma_kho', $maKho)->where('px.Trang_thai_giao_hang', 'Đang giao')
+                    ->max(DB::raw('COALESCE(px.Thoi_diem_xuat_kho, px.Ngay_tao)')),
+                'hoan_hang' => DB::table('Phieu_xuat_kho as px')
+                    ->join('Don_hang_ban as dhb', 'dhb.Ma_don_hang_ban', '=', 'px.Ma_don_hang_ban')
+                    ->where('dhb.Ma_kho', $maKho)->where('px.Trang_thai_hoan_hang', 'Chờ xử lý')
+                    ->max(DB::raw('COALESCE(px.Thoi_diem_ket_qua_giao, px.Ngay_tao)')),
+                'nhap_cap_nhat' => DB::table('Phieu_nhap_kho')
+                    ->where('Ma_kho', $maKho)->where('Trang_thai', 'Đang cập nhật')
+                    ->max('Ngay_lap'),
+                'kiem_ke' => DB::table('Phieu_kiem_ke')
+                    ->where('Ma_kho', $maKho)->where('Trang_thai', 'Đang kiểm')
+                    ->where(function ($q) use ($user) {
+                        $q->where('Ma_nguoi_kiem', $user->Ma_nguoi_dung)->orWhereNull('Ma_nguoi_kiem');
+                    })
+                    ->max('Thoi_diem_tao'),
+
+                // Kế toán
+                'cho_duyet' => DB::table('Don_dat_hang')
+                    ->where('Trang_thai', 'Chờ phê duyệt')
+                    ->max('Ngay_lap'),
+
+                // Kinh doanh
+                'thieu_ton' => DB::table('Phieu_xuat_kho as px')
+                    ->join('Don_hang_ban as dhb', 'dhb.Ma_don_hang_ban', '=', 'px.Ma_don_hang_ban')
+                    ->where('px.Trang_thai_giao_hang', 'Đang chuẩn bị hàng')
+                    ->max('dhb.Thoi_diem_xac_nhan'),
+                'giao_that_bai' => DB::table('Don_hang_ban')
+                    ->where('Trang_thai', 'Giao thất bại')
+                    ->max('Thoi_diem_xac_nhan'),
+                'dang_chuan_bi' => DB::table('Don_hang_ban')
+                    ->where('Trang_thai', 'Đang chuẩn bị hàng')
+                    ->max('Thoi_diem_xac_nhan'),
+
+                default => null,
+            };
+        } catch (\Throwable $e) {
+            return null;
+        }
+    }
+
+    /**
      * Lấy chi tiết các mục việc cần xử lý theo vai trò
      */
     public static function getRoleActionItems($user): array

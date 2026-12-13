@@ -37,7 +37,7 @@ class DashboardController extends Controller
 
         $data = NotificationService::getRoleActionItems($user);
         $counts = $data['counts'] ?? [];
-        $cards = array_values(array_filter($data['cards'] ?? [], fn($c) => ($c['count'] ?? 0) > 0));
+        $cards = NotificationService::getBellCards($user);
 
         return response()->json([
             'count' => (int) array_sum($counts),

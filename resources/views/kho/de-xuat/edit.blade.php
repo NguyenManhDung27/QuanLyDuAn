@@ -147,7 +147,11 @@
         </button>
       </div>
 
-      <div style="overflow-x: auto;">
+      <div id="dupProductError" style="display: none; padding: 10px 14px; border-radius: 8px; background: #FDE8E8; border: 1px solid #F8B4B4; color: #9B1C1C; font-size: 13.5px; font-weight: 500;">
+      Một sản phẩm không được xuất hiện hai lần trên cùng một đề xuất. Vui lòng chọn sản phẩm khác hoặc xóa dòng trùng.
+    </div>
+
+    <div style="overflow-x: auto;">
         <table style="width: 100%; min-width: 860px; border-collapse: collapse; font-size: 14px;">
           <thead>
             <tr style="background: #F6ECEA; text-align: left;">
@@ -279,7 +283,43 @@
     const tr = btn.closest('tr');
     tr.remove();
     recalcGrandTotal();
+    checkDuplicateProducts();
   }
+
+  function checkDuplicateProducts() {
+    const selects = [...document.querySelectorAll('select[name*="[Ma_san_pham]"]')];
+    const seen = new Set();
+    let hasDup = false;
+    selects.forEach(s => {
+      s.style.borderColor = '#DCCAC6';
+      if (s.value) {
+        if (seen.has(s.value)) {
+          hasDup = true;
+          s.style.borderColor = '#9B1C1C';
+        }
+        seen.add(s.value);
+      }
+    });
+    const errBox = document.getElementById('dupProductError');
+    if (errBox) errBox.style.display = hasDup ? 'block' : 'none';
+    return hasDup;
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('productTableBody')?.addEventListener('change', (e) => {
+      if (e.target && e.target.matches('select[name*="[Ma_san_pham]"]')) {
+        checkDuplicateProducts();
+      }
+    });
+    document.getElementById('proposalForm')?.addEventListener('submit', (e) => {
+      if (checkDuplicateProducts()) {
+        e.preventDefault();
+        const errBox = document.getElementById('dupProductError');
+        if (errBox) errBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    });
+    checkDuplicateProducts();
+  });
 
   function calcRow(el) {
     const tr = el.closest('tr');

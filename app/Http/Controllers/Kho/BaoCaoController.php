@@ -65,33 +65,12 @@ class BaoCaoController extends Controller
             3 => 'Chenh_Lech_Kiem_Ke',
         ];
         $tabSlug = $tabNames[$tab] ?? 'Bao_Cao';
-        $filename = "QLK_BaoCao_{$tabSlug}_{$tuNgay}_{$denNgay}.csv";
+        $filename = "QLK_BaoCao_{$tabSlug}_{$tuNgay}_{$denNgay}.xlsx";
+        $title = 'SOUL WINE – ' . mb_strtoupper($data['name'] ?? 'Báo cáo kho', 'UTF-8');
+        $khoTen = $maKho === 'HN' ? 'Kho Hà Nội' : ($maKho === 'HCM' ? 'Kho TP.HCM' : $maKho);
+        $subtitle = "Kho: {$khoTen}  |  Kỳ báo cáo: " . Carbon::parse($tuNgay)->format('d/m/Y') . ' – ' . Carbon::parse($denNgay)->format('d/m/Y') . '  |  Ngày xuất: ' . date('d/m/Y H:i');
 
-        return response()->streamDownload(function () use ($data) {
-            $handle = fopen('php://output', 'w');
-            // Write UTF-8 BOM so Excel opens cleanly
-            fputs($handle, "\xEF\xBB\xBF");
-
-            // Header row
-            $headers = array_map(fn($col) => $col['label'], $data['cols']);
-            fputcsv($handle, $headers);
-
-            // Data rows
-            foreach ($data['rows'] as $row) {
-                $line = array_map(fn($cell) => $cell['v'], $row['cells']);
-                fputcsv($handle, $line);
-            }
-
-            // Footer row
-            if (!empty($data['foot'])) {
-                $footLine = array_map(fn($f) => $f['v'], $data['foot']);
-                fputcsv($handle, $footLine);
-            }
-
-            fclose($handle);
-        }, $filename, [
-            'Content-Type' => 'text/csv; charset=UTF-8',
-        ]);
+        return \App\Services\ExcelExportService::download($filename, $title, $subtitle, $data);
     }
 
     /**

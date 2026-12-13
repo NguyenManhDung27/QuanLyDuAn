@@ -71,32 +71,15 @@ class BaoCaoController extends Controller
             5 => 'Dieu_Chinh_Ton',
         ];
         $tabSlug = $tabNames[$tab] ?? 'Bao_Cao_Ke_Toan';
-        $filename = "KT_BaoCao_{$tabSlug}_{$denNgay}.csv";
+        $filename = "KT_BaoCao_{$tabSlug}_{$denNgay}.xlsx";
+        $title = 'SOUL WINE – BÁO CÁO KẾ TOÁN: ' . mb_strtoupper($data['name'] ?? 'Báo cáo', 'UTF-8');
+        $khoTen = $maKho === 'all' ? 'Tất cả kho (HN & HCM)' : ($maKho === 'HN' ? 'Kho Hà Nội' : 'Kho TP.HCM');
+        $kyStr = $tab === 0
+            ? 'Tại ngày: ' . Carbon::parse($taiNgay)->format('d/m/Y')
+            : 'Kỳ báo cáo: ' . Carbon::parse($tuNgay)->format('d/m/Y') . ' – ' . Carbon::parse($denNgay)->format('d/m/Y');
+        $subtitle = "Phạm vi: {$khoTen}  |  {$kyStr}  |  Ngày xuất: " . date('d/m/Y H:i');
 
-        return response()->streamDownload(function () use ($data) {
-            $handle = fopen('php://output', 'w');
-            fputs($handle, "\xEF\xBB\xBF");
-
-            // Header row
-            $headers = array_map(fn($col) => $col['label'], $data['cols']);
-            fputcsv($handle, $headers);
-
-            // Data rows
-            foreach ($data['rows'] as $row) {
-                $line = array_map(fn($cell) => $cell['v'], $row['cells']);
-                fputcsv($handle, $line);
-            }
-
-            // Footer row
-            if (!empty($data['foot'])) {
-                $footLine = array_map(fn($f) => $f['v'], $data['foot']);
-                fputcsv($handle, $footLine);
-            }
-
-            fclose($handle);
-        }, $filename, [
-            'Content-Type' => 'text/csv; charset=UTF-8',
-        ]);
+        return \App\Services\ExcelExportService::download($filename, $title, $subtitle, $data);
     }
 
     private function getDataForTab(int $tab, string $maKho, string $tuNgay, string $denNgay, string $taiNgay, string $q): array

@@ -103,6 +103,10 @@
       </button>
     </div>
 
+    <div id="dupProductError" style="display: none; padding: 10px 14px; border-radius: 8px; background: #FDE8E8; border: 1px solid #F8B4B4; color: #9B1C1C; font-size: 13.5px; font-weight: 500;">
+      Một sản phẩm không được xuất hiện hai lần trên cùng một đề xuất. Vui lòng chọn sản phẩm khác hoặc xóa dòng trùng.
+    </div>
+
     <div style="overflow-x: auto;">
       <table style="width: 100%; min-width: 860px; border-collapse: collapse; font-size: 14px;">
         <thead>
@@ -115,26 +119,29 @@
           </tr>
         </thead>
         <tbody id="productTableBody">
-          {{-- Hàng mẫu đầu tiên --}}
+          @php
+            $oldItems = old('items', [['Ma_san_pham' => '', 'So_luong_dat' => 10, 'Don_gia_mua' => 0]]);
+          @endphp
+          @foreach($oldItems as $idx => $oldItem)
           <tr class="product-row" style="border-top: 1px solid #F0E6E3;">
             <td style="padding: 8px 12px;">
-              <select name="items[0][Ma_san_pham]" required onchange="onProductSelect(this)" style="height: 40px; width: 100%; min-width: 240px; padding: 0 8px; border-radius: 8px; border: 1px solid #DCCAC6; font: inherit; font-size: 14px; background: #FFFFFF; color: #241417;">
+              <select name="items[{{ $idx }}][Ma_san_pham]" required onchange="onProductSelect(this)" style="height: 40px; width: 100%; min-width: 240px; padding: 0 8px; border-radius: 8px; border: 1px solid #DCCAC6; font: inherit; font-size: 14px; background: #FFFFFF; color: #241417;">
                 <option value="">-- Chọn sản phẩm --</option>
                 @foreach($sanphams as $sp)
-                  <option value="{{ $sp->Ma_san_pham }}" data-cost="{{ (int)$sp->Gia_von_binh_quan }}">
+                  <option value="{{ $sp->Ma_san_pham }}" data-cost="{{ (int)$sp->Gia_von_binh_quan }}" {{ ($oldItem['Ma_san_pham'] ?? '') === $sp->Ma_san_pham ? 'selected' : '' }}>
                     {{ $sp->Ten_san_pham }} {{ $sp->Nien_vu ? '– ' . $sp->Nien_vu : '' }} ({{ $sp->Dung_tich }}ml)
                   </option>
                 @endforeach
               </select>
             </td>
             <td style="padding: 8px 12px; text-align: right;">
-              <input type="number" name="items[0][So_luong_dat]" value="10" min="1" required oninput="calcRow(this)" style="height: 40px; width: 100px; padding: 0 8px; border-radius: 8px; border: 1px solid #DCCAC6; font: inherit; font-size: 14px; text-align: right;">
+              <input type="number" name="items[{{ $idx }}][So_luong_dat]" value="{{ $oldItem['So_luong_dat'] ?? 10 }}" min="1" required oninput="calcRow(this)" style="height: 40px; width: 100px; padding: 0 8px; border-radius: 8px; border: 1px solid #DCCAC6; font: inherit; font-size: 14px; text-align: right;">
             </td>
             <td style="padding: 8px 12px; text-align: right;">
-              <input type="number" name="items[0][Don_gia_mua]" value="0" min="0" required oninput="calcRow(this)" style="height: 40px; width: 140px; padding: 0 8px; border-radius: 8px; border: 1px solid #DCCAC6; font: inherit; font-size: 14px; text-align: right;">
+              <input type="number" name="items[{{ $idx }}][Don_gia_mua]" value="{{ $oldItem['Don_gia_mua'] ?? 0 }}" min="0" required oninput="calcRow(this)" style="height: 40px; width: 140px; padding: 0 8px; border-radius: 8px; border: 1px solid #DCCAC6; font: inherit; font-size: 14px; text-align: right;">
             </td>
             <td style="padding: 8px 12px; text-align: right; font-weight: 600; color: #241417;" class="row-total">
-              0
+              {{ number_format(((int)($oldItem['So_luong_dat'] ?? 10)) * ((float)($oldItem['Don_gia_mua'] ?? 0)), 0, ',', '.') }}
             </td>
             <td style="padding: 8px 12px; text-align: center;">
               <button type="button" onclick="removeProductRow(this)" style="width: 36px; height: 36px; border-radius: 8px; border: 1px solid #EADFDC; background: #FFFFFF; color: #8B1E2D; font-size: 18px; cursor: pointer; transition: background 0.15s ease;" onmouseover="this.style.background='#F6ECEA';" onmouseout="this.style.background='#FFFFFF';">
@@ -142,6 +149,7 @@
               </button>
             </td>
           </tr>
+          @endforeach
         </tbody>
       </table>
     </div>
@@ -154,7 +162,7 @@
 </form>
 
 <script>
-  let rowCount = 1;
+  let rowCount = {{ count(old('items', [0])) }};
 
   const productOptionsHtml = `
     <option value="">-- Chọn sản phẩm --</option>
@@ -205,6 +213,26 @@
     const tr = btn.closest('tr');
     tr.remove();
     recalcGrandTotal();
+    checkDuplicateProducts();
+  }
+
+  function checkDuplicateProducts() {
+    const selects = [...document.querySelectorAll('select[name*="[Ma_san_pham]"]')];
+    const seen = new Set();
+    let hasDup = false;
+    selects.forEach(s => {
+      s.style.borderColor = '#DCCAC6';
+      if (s.value) {
+        if (seen.has(s.value)) {
+          hasDup = true;
+          s.style.borderColor = '#9B1C1C';
+        }
+        seen.add(s.value);
+      }
+    });
+    const errBox = document.getElementById('dupProductError');
+    if (errBox) errBox.style.display = hasDup ? 'block' : 'none';
+    return hasDup;
   }
 
   function onProductSelect(select) {
@@ -217,6 +245,7 @@
       }
     }
     calcRow(select);
+    checkDuplicateProducts();
   }
 
   function calcRow(el) {
@@ -249,6 +278,17 @@
   // Khởi tạo tính ban đầu
   document.addEventListener('DOMContentLoaded', () => {
     recalcGrandTotal();
+    checkDuplicateProducts();
+    const form = document.getElementById('proposalForm');
+    if (form) {
+      form.addEventListener('submit', (e) => {
+        if (checkDuplicateProducts()) {
+          e.preventDefault();
+          const errBox = document.getElementById('dupProductError');
+          if (errBox) errBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      });
+    }
   });
 </script>
 @endsection

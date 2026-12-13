@@ -427,14 +427,16 @@
           </div>
           <div class="notif-dropdown-body" id="bellDropdownBody">
             @php
-              $userActionItems = \App\Services\NotificationService::getRoleActionItems($authUser);
-              $activeCards = array_filter($userActionItems['cards'] ?? [], fn($c) => ($c['count'] ?? 0) > 0);
+              $activeCards = \App\Services\NotificationService::getBellCards($authUser);
             @endphp
             @forelse($activeCards as $card)
               <a href="{{ $card['href'] }}" class="notif-item">
                 <div class="notif-item-content">
                   <div class="notif-item-title">{{ $card['label'] }}</div>
                   <div class="notif-item-sub">{{ $card['sub'] }}</div>
+                  @if(!empty($card['latest_label']))
+                    <div style="font-size: 11px; color: #8B1E2D; margin-top: 2px; font-weight: 500;">{{ $card['latest_label'] }}</div>
+                  @endif
                 </div>
                 <span class="notif-item-badge">{{ $card['count'] }}</span>
               </a>
@@ -544,6 +546,7 @@
                     <div class="notif-item-content">
                       <div class="notif-item-title">${escapeHtml(c.label)}</div>
                       <div class="notif-item-sub">${escapeHtml(c.sub || '')}</div>
+                      ${c.latest_label ? `<div style="font-size: 11px; color: #8B1E2D; margin-top: 2px; font-weight: 500;">${escapeHtml(c.latest_label)}</div>` : ''}
                     </div>
                     <span class="notif-item-badge">${c.count}</span>
                   </a>

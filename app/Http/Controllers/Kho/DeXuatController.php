@@ -134,7 +134,9 @@ class DeXuatController extends Controller
         // Kiểm tra mỗi sản phẩm chỉ xuất hiện 1 lần trên đơn
         $spIds = array_column($request->input('items', []), 'Ma_san_pham');
         if (count($spIds) !== count(array_unique($spIds))) {
-            return back()->withInput()->with('error', 'Một sản phẩm không được xuất hiện hai lần trên cùng một đề xuất.');
+            return back()->withInput()
+                ->withErrors(['items' => 'Một sản phẩm không được xuất hiện hai lần trên cùng một đề xuất.'])
+                ->with('error', 'Một sản phẩm không được xuất hiện hai lần trên cùng một đề xuất.');
         }
 
         $trangThai = ($action === 'send') ? 'Chờ phê duyệt' : 'Đang cập nhật';
@@ -265,7 +267,9 @@ class DeXuatController extends Controller
 
         $spIds = array_column($request->input('items', []), 'Ma_san_pham');
         if (count($spIds) !== count(array_unique($spIds))) {
-            return back()->withInput()->with('error', 'Một sản phẩm không được xuất hiện hai lần trên cùng một đề xuất.');
+            return back()->withInput()
+                ->withErrors(['items' => 'Một sản phẩm không được xuất hiện hai lần trên cùng một đề xuất.'])
+                ->with('error', 'Một sản phẩm không được xuất hiện hai lần trên cùng một đề xuất.');
         }
 
         return DB::transaction(function () use ($request, $don, $action, $ma) {

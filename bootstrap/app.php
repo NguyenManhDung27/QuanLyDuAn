@@ -16,6 +16,14 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->render(function (\Symfony\Component\HttpKernel\Exception\HttpException $e, $request) {
+            if ($e->getStatusCode() === 419) {
+                return redirect()->back()
+                    ->withInput($request->except('Mat_khau', 'password'))
+                    ->with('error', 'Phiên làm việc đã hết hạn, vui lòng thử lại.');
+            }
+        });
+
         // Controller lọc chứng từ theo kho của người dùng nên kho khác ra 404; tài liệu yêu cầu 403 (06 §5.2)
         $exceptions->map(function (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             $request = request();
