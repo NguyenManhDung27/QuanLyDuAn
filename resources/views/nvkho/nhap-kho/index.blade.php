@@ -255,14 +255,20 @@
                       style="padding: 10px 12px; border-radius: 8px; border: 1px solid #DCCAC6; font: inherit; font-size: 14px; resize: vertical;">{{ old('ly_do_tra_hang') }}</textarea>
           </label>
 
-          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500; color: #241417;">
-            <span>Ghi chú xử lý hoàn (bắt buộc nếu nhận lại ít hơn số đã xuất)</span>
-            <textarea name="ghi_chu_xu_ly_hoan" rows="2" placeholder="Bắt buộc ghi rõ nếu nhận lại ít hơn số đã xuất. VD: 2 chai vỡ khi vận chuyển về"
-                      style="padding: 10px 12px; border-radius: 8px; border: 1px solid #DCCAC6; font: inherit; font-size: 14px; resize: vertical;">{{ old('ghi_chu_xu_ly_hoan') }}</textarea>
-          </label>
+          @if(!$isKhach)
+            <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500; color: #241417;">
+              <span>Ghi chú xử lý hoàn (bắt buộc nếu nhận lại ít hơn số đã xuất)</span>
+              <textarea name="ghi_chu_xu_ly_hoan" rows="2" placeholder="Bắt buộc ghi rõ nếu nhận lại ít hơn số đã xuất. VD: 2 chai vỡ khi vận chuyển về"
+                        style="padding: 10px 12px; border-radius: 8px; border: 1px solid #DCCAC6; font: inherit; font-size: 14px; resize: vertical;">{{ old('ghi_chu_xu_ly_hoan') }}</textarea>
+            </label>
+          @endif
 
           <span style="font-size: 13px; color: #6B5559;">
-            * Hàng nhập lại vào đúng lô đã xuất. Số thực nhận không vượt số đã xuất. Phần chênh giữa số đã xuất và số nhận lại được tính là hàng mất, không tạo chứng từ riêng.
+            @if($isKhach)
+              * Hàng nhập lại vào đúng lô đã xuất, số thực nhận không vượt số đã xuất. Đơn bán vẫn giữ nguyên trạng thái Hoàn thành.
+            @else
+              * Hàng nhập lại vào đúng lô đã xuất, số thực nhận không vượt số đã xuất. Phần chênh giữa số đã xuất và số nhận lại (nếu có) được tự động ghi nhận vào hao hụt khi hoàn hàng.
+            @endif
           </span>
 
           <div style="display: flex; justify-content: flex-end; margin-top: 10px;">
